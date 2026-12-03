@@ -563,6 +563,23 @@ p{margin:0}
 .newsrow b{font-size:clamp(20px,2.4vw,28px)}
 .newsrow p{margin:4px 0 0;font-size:clamp(15px,1.6vw,19px)}
 .racem{max-width:980px}
+.naadm{max-width:760px}.naadpick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.nadcard{position:relative;border:3px solid #2A1F5C;border-radius:18px;background:#FFF8E7;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#2A1F5C;transition:transform .15s}
+.nadcard:hover,.nadcard:focus{transform:translateY(-4px) rotate(-1deg);background:#FFE9A8;outline:none}.nadcard .nic{font-size:52px;line-height:1}.nadcard b{font-size:20px}.nadcard small{font-size:13px;opacity:.8;text-align:center}
+.wrm,.archm{max-width:900px}.wrsetup{display:flex;flex-direction:column;gap:10px;margin:10px 0}.wrrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.wrrow .pchip small{opacity:.7}
+.wring{display:grid;grid-template-columns:150px 1fr 150px;gap:10px;align-items:center;margin:14px 0}.wside{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px;border-radius:16px;border:3px solid var(--tc)}
+.wside.won{background:#FFF3B0;animation:wwin .6s}@keyframes wwin{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}.wd{font-size:34px;min-height:44px}
+.wmat{text-align:center}.wtrack{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;background:#E8D4A8;border-radius:14px;padding:10px;border:4px solid #8B5A2B}
+.wcell{height:46px;border-radius:8px;background:#F6E7C1}.wcell.edge{background:#E07A5F}
+.wfight{position:absolute;top:50%;font-size:46px;transform:translate(-50%,-50%);transition:left .45s cubic-bezier(.3,1.6,.5,1)}.wfight.shake{animation:wshake .35s}
+@keyframes wshake{0%,100%{margin-top:0}25%{margin-top:-6px}75%{margin-top:4px}}.wcall{font-weight:800;margin-top:10px;min-height:1.4em}
+.archwrap{display:grid;grid-template-columns:minmax(220px,340px) 1fr;gap:16px;align-items:start;margin:10px 0}.target{width:100%;background:#9BD97A;border-radius:18px;border:4px solid #6B4423}
+.arrpt{font-size:11px;font-weight:900;fill:#111;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.archwho{font-weight:800;font-size:18px;display:flex;align-items:center;gap:6px;margin:0 0 8px}.archboard{display:flex;flex-direction:column;gap:6px}
+.archrow{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center;padding:6px 10px;border-radius:12px;border:2px solid #eee}.archrow.now{border-color:var(--tc);background:#FFF8E7}
+.archsc{display:flex;gap:4px}.archsc i{font-style:normal;min-width:26px;text-align:center;background:#F1ECFF;border-radius:6px;font-weight:800}.archsc i.e{opacity:.4}.archtot{font-size:20px;min-width:34px;text-align:right}
+@media (max-width:700px){.naadpick{grid-template-columns:1fr}.wring{grid-template-columns:1fr 1fr}.wmat{grid-column:1/-1;order:3}.archwrap{grid-template-columns:1fr}}
+
 .horses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .hcard{border:3px solid var(--hc);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff}
 .hcard .hno{background:var(--hc);color:#fff;border-radius:999px;padding:0 10px;font-weight:900}
@@ -1598,7 +1615,7 @@ const M_HIDE=q=>q[0]==="mhist"||q[0]==="meng"||["這個名字是什麼意思","�
 const M_CELLS=[
  {k:"go",n:"蒙古機場",d:"經過 +100"},
  {k:"p",n:"烏蘭巴托",cat:"mgeo"},{k:"p",n:"國旗廣場",cat:"mtri"},{k:"chance",n:"機會"},{k:"p",n:"甘丹寺",cat:"maid"},{k:"p",n:"特勒吉公園",cat:"mband"},
- {k:"fire",n:"那達慕大會",d:"領營火基金"},
+ {k:"fire",n:"那達慕大會",d:"基金＋三藝比賽"},
  {k:"p",n:"成吉思汗像",cat:"mtri"},{k:"fate",n:"命運"},{k:"p",n:"肯特省",cat:"mjam"},{k:"p",n:"哈拉和林",cat:"mtri"},{k:"p",n:"蒙古包",cat:"mlife"},
  {k:"aid",n:"醫護站",d:"老師的崗位"},
  {k:"p",n:"戈壁沙漠",cat:"maid"},{k:"p",n:"火焰崖",cat:"mband"},{k:"chance",n:"機會"},{k:"p",n:"庫蘇古爾湖",cat:"mhypo"},{k:"p",n:"阿爾泰山",cat:"mhypo"},
@@ -2389,7 +2406,7 @@ const M_WHEEL=[
  {...MBOX,c:"#FFD700"},{w:10,l:"直接繞一圈",s:"🏇 繞一圈",c:"#5CC8FF",f:"lap"},
  {...MBOX,c:"#FFE680"},{w:10,l:"偷別人錢",s:"🦹 偷錢",c:"#C6A8FF",f:"rob"},
  {...MBOX,c:"#FFD700"},{w:10,l:"被偷錢",s:"😱 被偷",c:"#FF9EC7",f:"robbed",bad:1},
- {w:10,l:"捐錢",s:"🙏 捐錢",c:"#FFB86B",f:"donate",bad:1}];
+ {w:10,l:"捐錢",s:"🙏 捐錢",c:"#FFB86B",f:"donate",bad:1},{w:8,l:"那達慕大會",s:"🎉 那達慕",c:"#FF8C42",f:"naadam"}];
 function curWheel(){return view.stage==="mongolia"?M_WHEEL:WHEEL}
 function wheelSvg(WH=curWheel()){const tot=WH.reduce((a,s)=>a+s.w,0);let a0=0,out="",bulbs="";
   for(let k=0;k<24;k++){const an=k*15*Math.PI/180;bulbs+=`<circle class="bulb${k%2?" o":""}" cx="${(110+106*Math.sin(an)).toFixed(1)}" cy="${(110-106*Math.cos(an)).toFixed(1)}" r="2.8"/>`}
@@ -2407,13 +2424,14 @@ function spinWheel(t,title){return new Promise(res=>{
       if(mg)setTimeout(()=>{tip.textContent="🥁 快停了…… 會是什麼呢？";tip.classList.add("drum")},dur-1500);
       setTimeout(()=>{box.classList.remove("spinning");box.classList.add("stopped");const p=m.querySelector(`#wheelg path[data-i="${i}"]`);if(p)p.classList.add("win");
         const s=WH[i];let rw=null,msg;
-        if(s.f==="box"){rw=herdGain(t,1+Math.floor(Math.random()*5),true);msg="🎁 牲畜盲盒！裡面會有幾隻呢？";logAdd(`🎡 ${c.teams[t]} 轉到「牲畜盲盒」`);sfx("bonus");confetti(160)}
+        if(s.f==="naadam"){msg="🎉 那達慕大會開幕！由你們選一項比賽：賽馬、摔角或射箭！";logAdd(`🎡 ${c.teams[t]} 轉到「那達慕大會」`);sfx("bonus");confetti(200)}
+        else if(s.f==="box"){rw=herdGain(t,1+Math.floor(Math.random()*5),true);msg="🎁 牲畜盲盒！裡面會有幾隻呢？";logAdd(`🎡 ${c.teams[t]} 轉到「牲畜盲盒」`);sfx("bonus");confetti(160)}
         else if(mg&&s.f==="minus"&&herdN(t)>0){const x=[100,200,300][Math.floor(Math.random()*3)];rw={sell:x};msg=`💸 馬鞍壞了要修，要花 ${x}！付錢還是賣牲畜？`;logAdd(`🎡 ${c.teams[t]} 轉到「扣錢」`);sfx("wrong")}
         else msg=wheelEffect(t,s);
         save();render();tip.classList.remove("drum");tip.textContent=`轉到「${s.l}」！`;
         a.before($(`<p class="result wres pop ${s.bad||/−|暫停|送每隊/.test(s.l)?"bad":"good"}">${esc(msg)}</p>`));
-        btn.remove();const nx=$(`<button class="btn primary">${s.f==="again"?"🎡 再轉一次":rw&&rw.sell?"💸 怎麼付？":rw?"🎁 打開盲盒":"下一隊"}</button>`);a.append(nx);nx.focus();
-        nx.onclick=()=>{closeModal();if(s.f==="again")res(spinWheel(t,title));else if(rw&&rw.sell)res(payOrSell(t,title,"馬鞍壞了要修",rw.sell,["馬","牛"],false));else if(rw)showCollect(t,rw).then(()=>res(endTurn()));else res(endTurn())}},dur+(mg?400:200))};
+        btn.remove();const nx=$(`<button class="btn primary">${s.f==="again"?"🎡 再轉一次":s.f==="naadam"?"🎉 開幕！":rw&&rw.sell?"💸 怎麼付？":rw?"🎁 打開盲盒":"下一隊"}</button>`);a.append(nx);nx.focus();
+        nx.onclick=()=>{closeModal();if(s.f==="again")res(spinWheel(t,title));else if(s.f==="naadam")naadamFest(t).then(()=>res(endTurn()));else if(rw&&rw.sell)res(payOrSell(t,title,"馬鞍壞了要修",rw.sell,["馬","牛"],false));else if(rw)showCollect(t,rw).then(()=>res(endTurn()));else res(endTurn())}},dur+(mg?400:200))};
   })})}
 function wheelEffect(t,s){const c=cls(),W=WAL(),g=G();let msg="";
   if(s.f==="steal"){const others=c.teams.map((_,i)=>i).filter(i=>i!==t);const v=others.sort((a,b)=>W[b]-W[a])[0];const x=Math.max(0,W[v]);if(x){W[v]-=x;W[t]+=x;g.earn[v]-=x;g.earn[t]+=x}msg=x?`💰 超級大驚喜！偷光 ${c.teams[v]} 的 ${x} 童軍幣！`:`💰 偷光第一名！可惜 ${c.teams[v]} 身上沒有錢……`;sfx("bonus");confetti(400)}
@@ -2643,7 +2661,7 @@ function stageMeta(t){const st=view.stage;
   if(st==="mongolia")return (herdN(t)?`・🐎 牲畜值 ${herdN(t)*HERDV}`:"")+(MGCASH()[t]?"・🔒 下次只能拿牲畜":"");
   return ""}
 var FXEVERY=3;
-const STAGETIP={taiwan:`🏮 答對可以擺夜市攤・客人越多越旺・集滿 ${STAMPN} 章 +${STAMPB}`,world:`💱 每 ${FXEVERY} 輪一則國際新聞改變匯率・集滿 ${FLAGN} 面國旗 +${FLAGB}・✈️ 可搭飛機`,mongolia:`🐎 答對選全額或⅓錢＋牲畜・牲畜每隻值 ${HERDV}・五畜到齊 +${HERDB}・🏇 每 2 輪那達慕賽馬`};
+const STAGETIP={taiwan:`🏮 答對可以擺夜市攤・客人越多越旺・集滿 ${STAMPN} 章 +${STAMPB}`,world:`💱 每 ${FXEVERY} 輪一則國際新聞改變匯率・集滿 ${FLAGN} 面國旗 +${FLAGB}・✈️ 可搭飛機`,mongolia:`🐎 答對選全額或⅓錢＋牲畜・牲畜每隻值 ${HERDV}・五畜到齊 +${HERDB}・🎉 走到那達慕大會或轉到才舉辦賽馬／摔角／射箭`};
 function leader(t){const w=WAL(),mx=Math.max(...w);return w[t]===mx&&w.filter(x=>x===mx).length===1&&mx>0}
 const SND={on:(()=>{try{return localStorage.getItem("scout-snd")!=="0"}catch(e){return true}})(),ctx:null};
 function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();SND.out=SND.ctx.createGain();SND.out.gain.value=1.6;const comp=SND.ctx.createDynamicsCompressor();SND.out.connect(comp).connect(SND.ctx.destination)}if(SND.ctx.state!=="running")SND.ctx.resume();return SND.ctx}
@@ -2726,9 +2744,9 @@ function renderHome(app){
 function cellPos(i){if(i<=8)return[1,i+1];if(i<=16)return[i-7,9];if(i<=24)return[9,9-(i-16)];return[9-(i-24),1]}
 function renderGame(app){
   const c=cls(),g=G();if(!g){view.screen="home";return render()}
-  const top=$(`<div class="top"><button class="btn small" id="home">← 回首頁</button><div><p class="eyebrow">${ST.eyebrow}</p><h1>${esc(c.name)}・${ST.title}</h1></div><div class="spacer"></div><p class="status" id="status"></p><button class="btn small" id="bankbtn">🏦 童軍銀行</button><button class="btn small" id="ioubtn">📜 借據</button>${view.stage==="mongolia"?`<button class="btn small" id="racebtn">🏇 賽馬</button>`:""}<button class="btn small" id="snd">${SND.on?"🔊 音效":"🔇 靜音"}</button><button class="btn small" id="undo" ${undo?"":"disabled"}>復原上一步</button>${g.done?`<button class="btn small" id="reopen">繼續這一站</button>`:`<button class="btn small" id="end">結束遊戲</button>`}</div>`);
+  const top=$(`<div class="top"><button class="btn small" id="home">← 回首頁</button><div><p class="eyebrow">${ST.eyebrow}</p><h1>${esc(c.name)}・${ST.title}</h1></div><div class="spacer"></div><p class="status" id="status"></p><button class="btn small" id="bankbtn">🏦 童軍銀行</button><button class="btn small" id="ioubtn">📜 借據</button><button class="btn small" id="snd">${SND.on?"🔊 音效":"🔇 靜音"}</button><button class="btn small" id="undo" ${undo?"":"disabled"}>復原上一步</button>${g.done?`<button class="btn small" id="reopen">繼續這一站</button>`:`<button class="btn small" id="end">結束遊戲</button>`}</div>`);
   top.querySelector("#home").onclick=()=>{if(busy)return;view.screen="home";undo=null;render()};
-  {const rb2=top.querySelector("#racebtn");if(rb2)rb2.onclick=()=>{if(!busy&&!document.querySelector(".overlay"))nadaam()}}
+  
   top.querySelector("#ioubtn").onclick=()=>{if(!busy&&!document.querySelector(".overlay"))iouList(null)};
   top.querySelector("#bankbtn").onclick=()=>{if(!busy&&!document.querySelector(".overlay"))bankModal(G().turn,null)};
   top.querySelector("#snd").onclick=()=>{SND.on=!SND.on;try{localStorage.setItem("scout-snd",SND.on?"1":"0")}catch(e){}if(SND.on)sfx("right");render()};
@@ -2840,7 +2858,7 @@ function worldNews(){const g=G(),keys=Object.keys(FXCUR).filter(k=>ST.cells.some
 
 // 蒙古：那達慕賽馬
 const HORSES=[{n:"閃電",odds:2,p:.4,col:"#FF4D6D"},{n:"草原風",odds:3,p:.27,col:"#3A86FF"},{n:"小黑",odds:4,p:.2,col:"#2A1F5C"},{n:"老將",odds:6,p:.13,col:"#FFB703"}];
-function nadaam(){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}));sfx("bonus");
+function nadaam(cb){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}));sfx("bonus");
   modal(m=>{m.classList.add("racem");
     m.append($(`<p class="eyebrow">Naadam Horse Race</p>`),$(`<h2 class="disname">🏇 那達慕賽馬</h2>`),$(`<p class="rwhint">每隊可以押一匹馬（也可以不押）。押中拿回「押金 × 賠率」，沒押中的押金進營火基金。</p>`));
     const hz=$(`<div class="horses">${HORSES.map((h,k)=>`<div class="hcard" style="--hc:${h.col}"><span class="hno">${k+1}</span><span class="hic">🐎</span><b>${h.n}</b><span class="hodds">賠率 ×${h.odds}</span></div>`).join("")}</div>`);m.append(hz);
@@ -2853,7 +2871,7 @@ function nadaam(){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}
     draw();
     const tip=$(`<div class="moneytip"><b>💡 理財小教室・莊家優勢</b><p>每匹馬「賠率 × 贏的機率」都比 1 小（例如閃電：贏的機率約 40%，賠率 ×2，平均只拿回 0.8 倍）。所以<b>長期一直押，一定是虧錢的</b>，這就是賭博的莊家優勢，賭博不是賺錢的方法！</p></div>`);m.append(tip);
     const a=$(`<div class="mact"><button class="btn">這次不辦</button><button class="btn primary big">🏁 開跑！</button></div>`);m.append(a);
-    a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();render()};
+    a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();render();if(cb)cb()};
     a.querySelector(".primary").onclick=()=>{a.remove();tip.remove();tb.querySelectorAll("button").forEach(b=>b.disabled=true);hz.remove();
       let r=Math.random(),win=0;while(r>=HORSES[win].p&&win<HORSES.length-1){r-=HORSES[win].p;win++}
       const T=HORSES.map((_,k)=>k===win?4200:4500+Math.random()*1300),ph=HORSES.map(()=>Math.random()*6);
@@ -2869,7 +2887,7 @@ function nadaam(){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}
         const lines=[];c.teams.forEach((tn,t)=>{const b=bets[t];if(b.h<0||!b.a)return;if(b.h===win){const x=b.a*(H.odds-1);add(t,x);lines.push(`<span class="good">🎉 ${esc(tn)} 押中！+${x}</span>`)}else{donate(t,b.a);lines.push(`<span class="bad">${esc(tn)} 沒押中 −${b.a}（進營火基金）</span>`)}});
         logAdd(`🏇 那達慕賽馬：${win+1} 號${H.n}獲勝`);save();render();
         m.append($(`<div class="raceres">${lines.join("")||"<span>這次沒有小隊下注。</span>"}</div>`));
-        const a3=$(`<div class="mact" style="justify-content:center"><button class="btn primary">回到草原</button></div>`);a3.querySelector("button").onclick=()=>{closeModal();render()};m.append(a3);setTimeout(()=>a3.querySelector("button").focus(),40)}};
+        const a3=$(`<div class="mact" style="justify-content:center"><button class="btn primary">回到草原</button></div>`);a3.querySelector("button").onclick=()=>{closeModal();render();if(cb)cb()};m.append(a3);setTimeout(()=>a3.querySelector("button").focus(),40)}};
     setTimeout(()=>a.querySelector(".primary").focus(),40)})}
 
 const LANDLV={1:{ic:"⛺",n:"帳篷營地"},2:{ic:"🛖",n:"小木屋"},3:{ic:"🏕️",n:"豪華營地"}};
@@ -2967,6 +2985,86 @@ function landVisit(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],
     box.querySelector('[data-k="share"]').onclick=()=>{G().landShare={t,own,toll};logAdd(`📝 ${c.teams[t]} 選擇答題分紅（營主 ${c.teams[own]}）`);save();sfx("hint");closeModal();res()};
     setTimeout(()=>box.querySelector(".tbtn").focus(),40)})})}
 
+// ---------- 那達慕大會：賽馬、摔角、射箭（走到那達慕大會或轉到才舉辦） ----------
+function naadamFest(t){return new Promise(res=>{const c=cls();sfx("bonus");confetti(160);
+  modal(m=>{m.classList.add("naadm");
+    m.append($(`<p class="eyebrow">Naadam Festival</p>`),$(`<h2 class="disname">🎉 那達慕大會開幕！</h2>`),
+      $(`<p class="rwhint"><b style="color:${TEAMC[t]}">${esc(c.teams[t])}</b> 是今天的主辦人，選一項「男兒三藝」比賽：</p>`));
+    const box=$(`<div class="naadpick">
+      <button class="nadcard" data-k="race"><span class="rwkey">1</span><div class="nic">🏇</div><b>賽馬</b><small>全班下注<br>押中拿回押金 × 賠率</small></button>
+      <button class="nadcard" data-k="wrestle"><span class="rwkey">2</span><div class="nic">🤼</div><b>搏克摔角</b><small>主辦隊挑一隊單挑<br>贏的拿走對方賭注</small></button>
+      <button class="nadcard" data-k="arch"><span class="rwkey">3</span><div class="nic">🏹</div><b>射箭</b><small>每隊射 3 箭<br>第 1 名 +${ARCH_PRIZE[0]}、第 2 名 +${ARCH_PRIZE[1]}</small></button></div>`);
+    m.append(box,$(`<p class="tmeta" style="text-align:center">那達慕是蒙古最大的節慶，「男兒三藝」就是賽馬、摔角、射箭。現在女生也可以參加射箭和賽馬喔！</p>`));
+    const go=k=>{document.removeEventListener("keydown",kd,true);closeModal();
+      if(k==="race")nadaam(()=>res());else if(k==="wrestle")wrestle(t).then(res);else archery(t).then(res)};
+    const kd=e=>{const k={"1":"race","2":"wrestle","3":"arch"}[e.key];if(k){e.preventDefault();go(k)}};document.addEventListener("keydown",kd,true);
+    box.querySelectorAll(".nadcard").forEach(b=>b.onclick=()=>go(b.dataset.k));setTimeout(()=>box.querySelector(".nadcard").focus(),40)})})}
+
+// 🤼 搏克摔角：主辦隊挑一隊，雙方押一樣的錢，擲骰角力，先把對方推倒 3 格的贏
+const WR_STAKES=[0,100,200,300],WR_GOAL=3,WR_MAXR=9;
+function wrestle(t){return new Promise(res=>{const c=cls(),W=WAL();let opp=-1,stake=100;
+  modal(m=>{m.classList.add("wrm");
+    m.append($(`<p class="eyebrow">Bökh Wrestling</p>`),$(`<h2 class="disname">🤼 搏克摔角</h2>`),
+      $(`<p class="rwhint">${esc(c.teams[t])} 要挑戰哪一隊？兩隊押<b>一樣多</b>的錢，贏的拿走對方的賭注。每回合雙方擲骰，點數大的往前推一格（差 4 點以上推兩格），先把對方推出 <b>${WR_GOAL}</b> 格就贏！</p>`));
+    const setup=$(`<div class="wrsetup"></div>`);m.append(setup);
+    const maxStake=o=>Math.max(0,Math.min(W[t],o<0?W[t]:W[o]));
+    const draw=()=>{const mx=opp<0?0:maxStake(opp);if(stake>mx)stake=WR_STAKES.filter(x=>x<=mx).pop()||0;
+      setup.innerHTML=`<div class="wrrow"><span class="tmeta">挑戰</span>${c.teams.map((n,o)=>o===t?"":`<button class="pchip${opp===o?" on":""}" data-o="${o}" style="--hc:${TEAMC[o]}">${AV(o)} ${esc(n)}<small> ${W[o]}</small></button>`).join("")}</div>
+        <div class="wrrow"><span class="tmeta">各押</span>${WR_STAKES.map(a=>`<button class="pchip${stake===a?" on":""}" data-a="${a}" ${opp<0||a>mx?"disabled":""}>${a?a:"友誼賽"}</button>`).join("")}</div>`;
+      setup.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{opp=+b.dataset.o;sfx("stamp");draw();start.disabled=false});
+      setup.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{stake=+b.dataset.a;draw()})};
+    const tip=$(`<div class="moneytip"><b>💡 理財小教室・零和遊戲</b><p>🤝 對賭是「零和遊戲」：一隊贏的錢，剛好就是另一隊輸的錢，全班的錢加起來<b>一毛都沒有變多</b>。賭注越大，輸的時候越痛，押之前想一想自己輸得起嗎？</p></div>`);
+    const a=$(`<div class="mact"><button class="btn">不比了</button><button class="btn primary big" disabled>🤼 開始角力！</button></div>`);const start=a.querySelector(".primary");
+    m.append(tip,a);draw();
+    a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();res()};
+    start.onclick=()=>{a.remove();tip.remove();setup.remove();const o=opp;let pos=0,round=0,busyR=false;logAdd(`🤼 ${c.teams[t]} 挑戰 ${c.teams[o]} 摔角${stake?`，各押 ${stake}`:"（友誼賽）"}`);
+      const ring=$(`<div class="wring"><div class="wside" style="--tc:${TEAMC[t]}"><span class="av big" style="background:${TEAMC[t]}">${AV(t)}</span><b>${esc(c.teams[t])}</b><b class="wd" id="wd1">🎲</b></div>
+        <div class="wmat"><div class="wtrack">${Array.from({length:WR_GOAL*2+1},(_,k)=>`<span class="wcell${k===0||k===WR_GOAL*2?" edge":""}"></span>`).join("")}<span class="wfight" id="wfight">🤼</span></div><p class="wcall" id="wcall">🦅 賽前雙方跳老鷹舞！準備好了就出力！</p></div>
+        <div class="wside" style="--tc:${TEAMC[o]}"><span class="av big" style="background:${TEAMC[o]}">${AV(o)}</span><b>${esc(c.teams[o])}</b><b class="wd" id="wd2">🎲</b></div></div>`);
+      m.append(ring);const fight=ring.querySelector("#wfight"),call=ring.querySelector("#wcall");
+      const place=()=>{fight.style.left=`${((pos+WR_GOAL)/(WR_GOAL*2))*100}%`};place();
+      const act=$(`<div class="mact" style="justify-content:center"><button class="btn primary big">💪 出力！</button></div>`);m.append(act);const pb=act.querySelector("button");setTimeout(()=>pb.focus(),40);
+      const finish=w=>{pb.remove();let txt;
+        if(w<0){txt=`⏱️ ${WR_MAXR} 回合不分勝負，握手言和！`;sfx("hint")}
+        else{const l=w===t?o:t;const x=stake?landPay(l,w,stake):0;txt=`🏆 ${c.teams[w]} 把 ${c.teams[l]} 摔倒了！${x?`拿走賭注 ${x}`:"（友誼賽，不拿錢）"}`;sfx("bonus");confetti(260);ring.querySelectorAll(".wside")[w===t?0:1].classList.add("won")}
+        logAdd(`🤼 摔角：${txt}`);save();render();call.textContent=txt;
+        const nx=$(`<button class="btn primary">回到草原</button>`);act.append(nx);nx.onclick=()=>{closeModal();res()};setTimeout(()=>nx.focus(),40)};
+      pb.onclick=()=>{if(busyR)return;busyR=true;pb.disabled=true;round++;const d1=ring.querySelector("#wd1"),d2=ring.querySelector("#wd2");let k=0;
+        const r1=1+Math.floor(Math.random()*6),r2=1+Math.floor(Math.random()*6);
+        const iv=setInterval(()=>{d1.textContent=1+Math.floor(Math.random()*6);d2.textContent=1+Math.floor(Math.random()*6);sfx("dice");if(++k>8){clearInterval(iv);d1.textContent=r1;d2.textContent=r2;
+          const df=r1-r2,step=df===0?0:(Math.abs(df)>=4?2:1)*Math.sign(df);pos=Math.max(-WR_GOAL,Math.min(WR_GOAL,pos+step));place();fight.classList.remove("shake");void fight.offsetWidth;fight.classList.add("shake");
+          call.textContent=`第 ${round} 回合：${r1} 比 ${r2}，${step===0?"僵持不下！":`${c.teams[step>0?t:o]} ${Math.abs(step)>1?"大力":""}往前推${Math.abs(step)>1?"兩":"一"}格！`}`;
+          busyR=false;if(pos>=WR_GOAL)finish(t);else if(pos<=-WR_GOAL)finish(o);else if(round>=WR_MAXR)finish(pos>0?t:pos<0?o:-1);else{pb.disabled=false;pb.focus()}}},80)}};
+  })})}
+
+// 🏹 射箭：每隊 3 箭，準心會晃動，按「射！」（或空白鍵）出手
+const ARCH_PRIZE=[300,150],ARCH_N=3,ARCH_RING=[[18,10],[36,8],[54,6],[72,4],[92,2]];
+function archery(t){return new Promise(res=>{const c=cls(),N=c.teams.length,sc=c.teams.map(()=>[]);
+  const order=c.teams.map((_,k)=>(t+k)%N);let ti=0,raf=0;
+  modal(m=>{m.classList.add("archm");
+    m.append($(`<p class="eyebrow">Naadam Archery</p>`),$(`<h2 class="disname">🏹 那達慕射箭</h2>`),$(`<p class="rwhint">準心會一直晃，抓準時機按「🏹 射！」（或空白鍵）。每隊 ${ARCH_N} 箭，紅心 10 分。<b>第 1 名 +${ARCH_PRIZE[0]}</b>、第 2 名 +${ARCH_PRIZE[1]}（同分一起拿）。</p>`));
+    const wrap=$(`<div class="archwrap"><svg viewBox="0 0 200 200" class="target">${ARCH_RING.slice().reverse().map(([r],k)=>`<circle cx="100" cy="100" r="${r}" fill="${["#FFFFFF","#2A1F5C","#3A86FF","#FF4D6D","#FFD700"][k]}" stroke="#fff" stroke-width="1.5"/>`).join("")}<g id="arrows"></g><g id="aim"><circle r="9" fill="none" stroke="#111" stroke-width="2"/><path d="M-14 0H-4M4 0H14M0 -14V-4M0 4V14" stroke="#111" stroke-width="2"/></g></svg>
+      <div class="archside"><p class="archwho" id="who"></p><div class="archboard" id="board"></div></div></div>`);m.append(wrap);
+    const aim=wrap.querySelector("#aim"),arrows=wrap.querySelector("#arrows"),who=wrap.querySelector("#who"),board=wrap.querySelector("#board");
+    const act=$(`<div class="mact" style="justify-content:center"><button class="btn primary big" id="shoot">🏹 射！</button></div>`);m.append(act);const sb=act.querySelector("#shoot");
+    let ax=100,ay=100,ph=[Math.random()*6,Math.random()*6],t0=performance.now(),spd=1;
+    const loop=now=>{const e=(now-t0)*spd;ax=100+80*Math.sin(e/430+ph[0])*Math.cos(e/1700);ay=100+80*Math.sin(e/310+ph[1]);aim.setAttribute("transform",`translate(${ax.toFixed(1)} ${ay.toFixed(1)})`);raf=requestAnimationFrame(loop)};
+    const drawBoard=()=>{board.innerHTML=order.map(k=>`<div class="archrow${order[ti]===k?" now":""}" style="--tc:${TEAMC[k]}"><span class="av" style="background:${TEAMC[k]}">${AV(k)}</span><b>${esc(c.teams[k])}</b><span class="archsc">${sc[k].map(x=>`<i>${x}</i>`).join("")}${"<i class='e'>·</i>".repeat(ARCH_N-sc[k].length)}</span><b class="archtot">${sc[k].reduce((a,b)=>a+b,0)}</b></div>`).join("")};
+    const turn=()=>{const k=order[ti];if(!sc[k].length)arrows.innerHTML="";who.innerHTML=`<span class="av" style="background:${TEAMC[k]}">${AV(k)}</span> 輪到 <b>${esc(c.teams[k])}</b>・第 ${sc[k].length+1}/${ARCH_N} 箭`;spd=1+sc[k].length*0.25;drawBoard()};
+    const kd=e=>{if(e.code==="Space"&&!sb.disabled){e.preventDefault();sb.click()}};document.addEventListener("keydown",kd,true);
+    const end=()=>{cancelAnimationFrame(raf);document.removeEventListener("keydown",kd,true);sb.remove();aim.remove();
+      const tot=c.teams.map((_,k)=>sc[k].reduce((a,b)=>a+b,0)),uniq=[...new Set(tot)].sort((a,b)=>b-a),lines=[];
+      ARCH_PRIZE.forEach((p,r)=>{const v=uniq[r];if(v==null||v<=0)return;tot.forEach((x,k)=>{if(x===v){add(k,p);lines.push(`<span class="good">${r?"🥈":"🥇"} ${esc(c.teams[k])} ${x} 分 +${p}</span>`)}})});
+      sfx("bonus");confetti(260);logAdd(`🏹 那達慕射箭：${tot.map((x,k)=>`${c.teams[k]} ${x}`).join("、")}`);save();render();ti=-1;drawBoard();
+      who.innerHTML="🎶 Uuhai！比賽結束！";m.append($(`<div class="raceres">${lines.join("")||"<span>大家都脫靶了……</span>"}</div>`));
+      const nx=$(`<button class="btn primary">回到草原</button>`);act.append(nx);nx.onclick=()=>{closeModal();res()};setTimeout(()=>nx.focus(),40)};
+    sb.onclick=()=>{const k=order[ti];const d=Math.hypot(ax-100,ay-100),r=ARCH_RING.find(([R])=>d<=R),p=r?r[1]:0;sc[k].push(p);
+      arrows.insertAdjacentHTML("beforeend",`<g transform="translate(${ax.toFixed(1)} ${ay.toFixed(1)})"><circle r="4" fill="#111"/><text y="-8" text-anchor="middle" class="arrpt">${p||"脫靶"}</text></g>`);
+      sfx(p>=8?"bonus":p?"right":"wrong");if(p===10){confetti(140);who.innerHTML=`🎯 紅心！Uuhai～`}
+      sb.disabled=true;cancelAnimationFrame(raf);drawBoard();
+      setTimeout(()=>{if(sc[k].length>=ARCH_N)ti++;if(ti>=N)return end();t0=performance.now();ph=[Math.random()*6,Math.random()*6];sb.disabled=false;sb.focus();turn();raf=requestAnimationFrame(loop)},900)};
+    turn();raf=requestAnimationFrame(loop);setTimeout(()=>sb.focus(),40)})})}
+
 async function land(t,depth=0){
   const g=G(),c=cls(),cell=ST.cells[g.pos[t]];
   if(depth===0&&g.pos[t]!==0){const here=g.pos.map((p,i)=>p===g.pos[t]&&i!==t?i:-1).filter(i=>i>=0);
@@ -2980,6 +3078,7 @@ async function land(t,depth=0){
     const pot=g.pot||0;
     if(pot>0){add(t,pot);g.pot=0;sfx("bonus");confetti(260);logAdd(`${c.teams[t]} 在${cell.n}拿走營火基金 ${pot}！`);save();await info(`${cell.n}・營火基金`,`大家答錯的報名費和捐款都在這裡，${c.teams[t]} 全部拿走！`,pot,true)}
     else await info(`${cell.n}・營火基金`,"營火基金現在是空的，再接再厲！",0,true);
+    if(view.stage==="mongolia"){await naadamFest(t);return endTurn()}
     return askWit(t,`${cell.n}・機智問答`,80,40);
   }
   if(cell.k==="lost"){g.lost[t]=1;logAdd(`${c.teams[t]} ${cell.n}，下回合要停一次`);return info(cell.n,`下一次輪到 ${c.teams[t]} 時要停一回合；也可以付 100 童軍幣馬上脫困。`,0)}
@@ -3168,7 +3267,7 @@ function endTurn(){
   if(g.turn===0){g.rounds=(g.rounds||0)+1}
   save();render();
   if(g.turn===0&&!g.done&&view.stage==="world"&&(g.rounds-1)%FXEVERY===0)whenIdle(worldNews);
-  if(g.turn===0&&!g.done&&view.stage==="mongolia"&&g.rounds%2===0)whenIdle(nadaam);
+  
   if(g.turn===0&&!g.done&&Math.random()<EVENTP)whenIdle(globalEvent);
 }
 function askSure(title,text,okLabel,onOk){
