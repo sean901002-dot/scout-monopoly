@@ -1989,25 +1989,30 @@ const zeros=n=>Array.from({length:n},()=>0);
 function fitGame(g,n){if(!g)return g;["lap","pos","earn","lost","streak"].forEach(k=>{g[k]=g[k]||[];while(g[k].length<n)g[k].push(0);if(g[k].length>n)g[k].length=n});if(g.turn>=n)g.turn=0;return g}
 function newGame(){const n=NT();return{lap:zeros(n),turn:0,pos:zeros(n),earn:zeros(n),lost:zeros(n),streak:zeros(n),pot:0,usedQ:[],usedA:[],used:{},log:[],done:false,die:1}}
 // one wallet per team, carried across every stage
-const LOANAMT=600,LOANOWE=600,LOANMAX=2400,REPAY=300,RATE=0.2,LOANCAP=3000,REORG_CASH=300,COMEBACK_N=3;
+const LOANAMT=600,LOANOWE=600,LOANMAX=2400,REPAY=300,RATE=0.2,LOANCAP=3000,REORG_CASH=300,COMEBACK_N=3,REORG_MAX=2,REORG_PEN=200;
+const REORG_TERMS=[{pct:.5,cut:"砍一半",cash:300,cb:3},{pct:.25,cut:"砍四分之一",cash:150,cb:1}];
+function canReorg(t){return REORGN()[t]<REORG_MAX}
 function cArr(k,v){const c=cls();c[k]=c[k]||[];while(c[k].length<c.teams.length)c[k].push(v);return c[k]}
 function FROZ(){return cArr("frozen",0)}function COMEBACK(){return cArr("comeback",0)}function REORGN(){return cArr("reorgN",0)}
 function addInterest(t){const L=LOAN(),Fz=FROZ();if(!L[t]){Fz[t]=0;return 0}if(Fz[t])return 0;const x=Math.min(Math.ceil(L[t]*RATE/10)*10,Math.max(0,LOANCAP-L[t]));L[t]+=x;return x}
 function isBroke(t){const W=WAL()[t],L=LOAN()[t];return W<0||(W<100&&L+LOANOWE>LOANMAX)||W-L<=-1500}
-function reorgModal(t,after){const c=cls(),W=WAL(),L=LOAN(),g=G();const cut=Math.ceil(L[t]/2/10)*10;
+function reorgModal(t,after){const c=cls(),W=WAL(),L=LOAN(),g=G(),n=REORGN()[t];
+  if(!canReorg(t)){modal(m=>{m.append($(`<h2 class="disname">🚫 不能再重整了</h2>`),$(`<p class="mq long">${esc(c.teams[t])} 已經破產重整 ${n} 次，銀行不再受理。只能靠「⚔️ 背水一戰」或「🆘 救濟題」自己翻身！</p>`));const a=$(`<div class="mact"><button class="btn primary">知道了</button></div>`);a.querySelector("button").onclick=()=>{closeModal();if(after)after(false)};m.append(a)});return}
+  const R=REORG_TERMS[n],cut=Math.ceil(L[t]*R.pct/10)*10;
   modal(m=>{m.append($(`<div class="mtag"><span class="chip" style="background:var(--bad);color:#fff">破產重整</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])}</span></div>`),$(`<h2 class="disname">🆘 申請破產重整</h2>`),
     $(`<p class="mq long">${esc(c.teams[t])} 現在有 <b>${W[t]}</b> 童軍幣、欠銀行 <b>${L[t]}</b>。重整後重新出發：</p>`),
     $(`<div class="bankrules reorg">
-      <div><b>✂️ 債務砍半</b><span>欠款 ${L[t]} → <b>${L[t]-cut}</b>${L[t]-cut?"，而且<b>不再加利息</b>（過起點照樣自動還 "+REPAY+"）":""}</span></div>
-      <div><b>💰 重新出發</b><span>童軍幣重設為 <b>${REORG_CASH}</b></span></div>
-      <div><b>🚀 翻身加成</b><span>接下來答對 <b>${COMEBACK_N} 題</b>，每題<b>多拿 50%</b></span></div>
-      <div><b>💔 代價</b><span>這一站的收藏品（集章／國旗／五畜）<b>全部沒收</b>，連對歸零，並記錄「重整 ${REORGN()[t]+1} 次」</span></div>${activeIOU(t).length?`<div><b>📜 借據</b><span>跟小隊借的錢<b>不會砍</b>，還是要照借據還</span></div>`:""}</div>`));
+      <div><b>📋 第 ${n+1} 次</b><span>每隊最多重整 <b>${REORG_MAX} 次</b>${n?"，<b>第二次條件比較差</b>":"，第二次條件會變差"}</span></div>
+      <div><b>✂️ 債務${R.cut}</b><span>欠款 ${L[t]} → <b>${L[t]-cut}</b>${L[t]-cut?"，而且<b>不再加利息</b>（過起點照樣自動還 "+REPAY+"）":""}</span></div>
+      <div><b>💰 重新出發</b><span>童軍幣重設為 <b>${R.cash}</b></span></div>
+      <div><b>🚀 翻身加成</b><span>接下來答對 <b>${R.cb} 題</b>，每題<b>多拿 50%</b></span></div>
+      <div><b>💔 代價</b><span>這一站的收藏品（集章／國旗／五畜）<b>全部沒收</b>，連對歸零；<b>最後結算每重整一次扣 ${REORG_PEN}</b>（信用紀錄）</span></div>${activeIOU(t).length?`<div><b>📜 借據</b><span>跟小隊借的錢<b>不會砍</b>，還是要照借據還</span></div>`:""}</div>`));
     const a=$(`<div class="mact"><button class="btn">先不要</button><button class="btn primary">🆘 確定重整</button></div>`);m.append(a);
     a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();if(after)after(false)};
-    a.querySelector(".primary").onclick=()=>{L[t]-=cut;FROZ()[t]=L[t]?1:0;const d=REORG_CASH-W[t];W[t]=REORG_CASH;if(g)g.earn[t]+=d;
+    a.querySelector(".primary").onclick=()=>{L[t]-=cut;FROZ()[t]=L[t]?1:0;const d=R.cash-W[t];W[t]=R.cash;if(g)g.earn[t]+=d;
       const st=view.stage;if(st==="taiwan")STAMPS()[t].length=0;else if(st==="world")FLAGSET()[t].length=0;else if(st==="mongolia"){const h=HERD()[t];Object.keys(h).forEach(k=>h[k]=0)}
-      if(g&&g.streak)g.streak[t]=0;COMEBACK()[t]=COMEBACK_N;REORGN()[t]++;
-      logAdd(`🆘 ${c.teams[t]} 破產重整：債務砍半剩 ${L[t]}、童軍幣重設 ${REORG_CASH}、翻身加成 ${COMEBACK_N} 題`);sfx("bonus");confetti(120);save();render();closeModal();if(after)after(true)};
+      if(g&&g.streak)g.streak[t]=0;COMEBACK()[t]=R.cb;REORGN()[t]++;
+      logAdd(`🆘 ${c.teams[t]} 第 ${n+1} 次破產重整：債務${R.cut}剩 ${L[t]}、童軍幣重設 ${R.cash}、翻身加成 ${R.cb} 題`);sfx("bonus");confetti(120);save();render();closeModal();if(after)after(true)};
     setTimeout(()=>a.querySelector(".primary").focus(),40)})}
 function lastStand(t,cat,cellName,res){
   const c=cls(),win=ST.paid?PAID.h.win:TIERS.h.win;closeModal();
@@ -2110,7 +2115,7 @@ function bankModal(t,after){
       <div><b>借錢</b><span>一次借 <b>${LOANAMT}</b>，欠款 +${LOANOWE}</span></div>
       <div><b>利滾利</b><span>每次經過起點，<b>欠款先加 ${Math.round(RATE*100)}% 利息</b>，越晚還、欠越多！<br><small>例：欠 600、都沒還 → 一圈後 720 → 兩圈後 870 → 三圈後 1050</small></span></div>
       <div><b>上限</b><span>欠款超過 <b>${LOANMAX-LOANOWE}</b> 就不能再借；利息最多滾到 <b>${LOANCAP}</b> 就停</span></div>
-      <div><b>破產</b><span>錢是負的又借不到，可以申請<b>破產重整</b>：債務砍半、重新出發，但收藏品沒收</span></div>
+      <div><b>破產</b><span>錢是負的又借不到，可以申請<b>破產重整</b>：每隊最多 ${REORG_MAX} 次，第二次條件變差，結算時每次扣 ${REORG_PEN}</span></div>
       <div><b>自動還</b><span>每次經過起點拿到 +100 後，加完利息後自動還 <b>${REPAY}</b>（錢不夠就有多少還多少）</span></div>
       <div><b>提早還</b><span>隨時可以在這裡還錢，早點還就少付利息</span></div>
       <div><b>結算</b><span>公布排名時，<b>還沒還的錢會從童軍幣扣掉</b></span></div></div>`));
@@ -2118,7 +2123,7 @@ function bankModal(t,after){
     const tb=$(`<div class="banktbl"><div class="bh"><span>小隊</span><span>童軍幣</span><span>欠銀行</span><span></span></div></div>`);
     c.teams.forEach((n,i)=>{
       const canB=bankOpen()&&L[i]+LOANOWE<=LOANMAX,payN=Math.min(L[i],REPAY,Math.max(0,W[i])),canAll=L[i]>0&&W[i]>=L[i];
-      const r=$(`<div class="br${i===t?" me":""}"><span><i class="dot" style="background:${TEAMC[i]}"></i>${esc(n)}</span><span>${W[i]}</span><span>${L[i]?`<b class="owe">${L[i]}</b>`:"—"}</span><span class="bacts"><button class="btn small" data-a="b" ${canB?"":"disabled"}>借 ${LOANAMT}</button><button class="btn small" data-a="p" ${payN>0?"":"disabled"}>還 ${payN>0?payN:REPAY}</button>${isBroke(i)?`<button class="btn small reorgb" data-a="r">🆘 破產重整</button>`:`<button class="btn small" data-a="all" ${canAll?"":"disabled"}>全部還清</button>`}</span></div>`);
+      const r=$(`<div class="br${i===t?" me":""}"><span><i class="dot" style="background:${TEAMC[i]}"></i>${esc(n)}</span><span>${W[i]}</span><span>${L[i]?`<b class="owe">${L[i]}</b>`:"—"}</span><span class="bacts"><button class="btn small" data-a="b" ${canB?"":"disabled"}>借 ${LOANAMT}</button><button class="btn small" data-a="p" ${payN>0?"":"disabled"}>還 ${payN>0?payN:REPAY}</button>${isBroke(i)&&canReorg(i)?`<button class="btn small reorgb" data-a="r">🆘 破產重整</button>`:`<button class="btn small" data-a="all" ${canAll?"":"disabled"}>全部還清</button>`}</span></div>`);
       {const rb=r.querySelector('[data-a="r"]');if(rb)rb.onclick=()=>{closeModal();reorgModal(i,()=>bankModal(t,after))}}
       r.querySelector('[data-a="b"]').onclick=()=>{W[i]+=LOANAMT;L[i]+=LOANOWE;logAdd(`🏦 ${n} 借 ${LOANAMT}（目前欠 ${L[i]}，每過起點 +${Math.round(RATE*100)}% 利息）`);sfx("hint");save();render();bankModal(t,after)};
       (r.querySelector('[data-a="all"]')||{}).onclick=()=>{if(W[i]<L[i]||!L[i])return;const x=L[i];W[i]-=x;L[i]=0;logAdd(`🏦 ${n} 一次還清 ${x}！`);sfx("bonus");save();render();bankModal(t,after)};
@@ -2753,7 +2758,7 @@ function chooseTier(t,cat){
         m.append(row);
         const minCost=Math.min(...Object.values(PAID).map(v=>v.cost)),maxCost=Math.max(...Object.values(PAID).map(v=>v.cost));
         const canLoan=bankOpen()&&LOAN()[t]+LOANOWE<=LOANMAX, need=WAL()[t]<maxCost, canPeer=need&&canPeerBorrow(t)&&WAL().some((w,i)=>i!==t&&w>=IOU_MIN);
-        const sk=$(`<div class="mact">${need&&canLoan?`<button class="btn" id="bank">🏦 去童軍銀行借錢</button>`:""}${canPeer?`<button class="btn" id="peer">📜 跟其他小隊借錢</button>`:""}${WAL()[t]<minCost&&!canLoan?`<button class="btn primary" id="stand">⚔️ 背水一戰：免費挑戰困難題（答對 +${PAID.h.win}・答錯不扣）</button><button class="btn" id="relief">🆘 救濟題：免費簡單題（答對 +50）</button>`:""}${isBroke(t)?`<button class="btn reorgb" id="reorg">🆘 破產重整</button>`:""}<button class="btn" id="skipq">不挑戰（付 ${SKIPFEE} 住宿費）</button></div>`);
+        const sk=$(`<div class="mact">${need&&canLoan?`<button class="btn" id="bank">🏦 去童軍銀行借錢</button>`:""}${canPeer?`<button class="btn" id="peer">📜 跟其他小隊借錢</button>`:""}${WAL()[t]<minCost&&!canLoan?`<button class="btn primary" id="stand">⚔️ 背水一戰：免費挑戰困難題（答對 +${PAID.h.win}・答錯不扣）</button><button class="btn" id="relief">🆘 救濟題：免費簡單題（答對 +50）</button>`:""}${isBroke(t)&&canReorg(t)?`<button class="btn reorgb" id="reorg">🆘 破產重整（剩 ${REORG_MAX-REORGN()[t]} 次）</button>`:""}<button class="btn" id="skipq">不挑戰（付 ${SKIPFEE} 住宿費）</button></div>`);
         if(LOAN()[t])m.append($(`<p class="ex">🏦 目前欠銀行 <b>${LOAN()[t]}</b>・${FROZ()[t]?"已重整，利息凍結":`下次經過起點會先加 ${Math.round(RATE*100)}% 利息`}，經過起點自動還 ${REPAY}</p>`));
         sk.querySelector("#skipq").onclick=()=>{closeModal();fine(t,SKIPFEE);logAdd(`${c.teams[t]} 不挑戰，付 ${SKIPFEE} 住宿費`);save();res(endTurn())};
         {const pe=sk.querySelector("#peer");if(pe)pe.onclick=()=>{closeModal();iouForm(t,()=>res(chooseTier(t,cat)))}}
@@ -2774,7 +2779,7 @@ function chooseTier(t,cat){
         row.append(b);
       });
       m.append(row);
-      if(WAL()[t]<0){const ls=$(`<div class="mact"><button class="btn reorgb" id="reorg">🆘 破產重整</button><button class="btn primary" id="stand">⚔️ 背水一戰：免費挑戰困難題（答對 +${TIERS.h.win}・答錯不扣）</button></div>`);ls.querySelector("#reorg").onclick=()=>{closeModal();reorgModal(t,()=>res(chooseTier(t,cat)))};m.append($(`<p class="bonus">⚔️ 你們已經負債了——要不要背水一戰？</p>`),ls);ls.querySelector("#stand").onclick=()=>lastStand(t,cat,cellName,res)}
+      if(WAL()[t]<0){const ls=$(`<div class="mact">${canReorg(t)?`<button class="btn reorgb" id="reorg">🆘 破產重整（剩 ${REORG_MAX-REORGN()[t]} 次）</button>`:""}<button class="btn primary" id="stand">⚔️ 背水一戰：免費挑戰困難題（答對 +${TIERS.h.win}・答錯不扣）</button></div>`);{const ro=ls.querySelector("#reorg");if(ro)ro.onclick=()=>{closeModal();reorgModal(t,()=>res(chooseTier(t,cat)))};}m.append($(`<p class="bonus">⚔️ 你們已經負債了——要不要背水一戰？</p>`),ls);ls.querySelector("#stand").onclick=()=>lastStand(t,cat,cellName,res)}
     });
   });
 }
@@ -2898,11 +2903,11 @@ function confirmEnd(){
   });
 }
 function showResult(){
-  const c=cls(),g=G(),w0=WAL(),L=LOAN(),w=w0.map((x,i)=>x-L[i]),e=g.earn,pv=w0.map(()=>0);IOUS().filter(o=>o.status==="active").forEach(o=>{const r=iouRest(o);w[o.to]-=r;w[o.from]+=r;pv[o.to]-=r;pv[o.from]+=r});const hv=w0.map((_,i)=>view.stage==="mongolia"?herdN(i)*HERDV:0);hv.forEach((x,i)=>w[i]+=x);const order=c.teams.map((_,i)=>i).sort((a,b)=>w[b]-w[a]);
+  const c=cls(),g=G(),w0=WAL(),L=LOAN(),w=w0.map((x,i)=>x-L[i]),e=g.earn,pv=w0.map(()=>0);IOUS().filter(o=>o.status==="active").forEach(o=>{const r=iouRest(o);w[o.to]-=r;w[o.from]+=r;pv[o.to]-=r;pv[o.from]+=r});const hv=w0.map((_,i)=>view.stage==="mongolia"?herdN(i)*HERDV:0);hv.forEach((x,i)=>w[i]+=x);const rp=w0.map((_,i)=>(REORGN()[i]||0)*REORG_PEN);rp.forEach((x,i)=>w[i]-=x);const order=c.teams.map((_,i)=>i).sort((a,b)=>w[b]-w[a]);
   modal(m=>{
     m.append($(`<p class="eyebrow">Game Over</p>`),$(`<h2 style="font-size:clamp(28px,4vw,44px)">恭喜 ${esc(c.teams[order[0]])}！</h2>`));
     const r=$(`<div class="rank"></div>`);
-    order.forEach((t,i)=>r.append($(`<div class="rk"><span class="no">${i+1}</span><span class="dot" style="background:${TEAMC[t]}"></span><b style="flex:1">${esc(c.teams[t])}</b><span>這一站 ${e[t]>=0?"+":""}${e[t]}</span><b>${w[t]} 童軍幣</b>${L[t]?`<span class="tmeta">（已扣掉欠銀行 ${L[t]}）</span>`:""}${pv[t]?`<span class="tmeta">（借據 ${pv[t]>0?"+":""}${pv[t]}）</span>`:""}${hv[t]?`<span class="tmeta">（牲畜 ${herdN(t)} 隻 +${hv[t]}）</span>`:""}</div>`)));
+    order.forEach((t,i)=>r.append($(`<div class="rk"><span class="no">${i+1}</span><span class="dot" style="background:${TEAMC[t]}"></span><b style="flex:1">${esc(c.teams[t])}</b><span>這一站 ${e[t]>=0?"+":""}${e[t]}</span><b>${w[t]} 童軍幣</b>${L[t]?`<span class="tmeta">（已扣掉欠銀行 ${L[t]}）</span>`:""}${pv[t]?`<span class="tmeta">（借據 ${pv[t]>0?"+":""}${pv[t]}）</span>`:""}${hv[t]?`<span class="tmeta">（牲畜 ${herdN(t)} 隻 +${hv[t]}）</span>`:""}${rp[t]?`<span class="tmeta">（重整 ${REORGN()[t]} 次 −${rp[t]}）</span>`:""}</div>`)));
     m.append(r);
     const a=$(`<div class="mact"><button class="btn">看棋盤</button><button class="btn primary">回首頁</button></div>`);
     const [b,h]=a.querySelectorAll("button");b.onclick=closeModal;h.onclick=()=>{closeModal();view.screen="home";render()};m.append(a);
