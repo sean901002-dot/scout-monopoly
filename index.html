@@ -2860,7 +2860,7 @@ function worldNews(){const g=G(),keys=Object.keys(FXCUR).filter(k=>ST.cells.some
 const HORSES=[{n:"閃電",odds:2,p:.4,col:"#FF4D6D"},{n:"草原風",odds:3,p:.27,col:"#3A86FF"},{n:"小黑",odds:4,p:.2,col:"#2A1F5C"},{n:"老將",odds:6,p:.13,col:"#FFB703"}];
 function nadaam(cb){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}));sfx("bonus");
   modal(m=>{m.classList.add("racem");
-    m.append($(`<p class="eyebrow">Naadam Horse Race</p>`),$(`<h2 class="disname">🏇 那達慕賽馬</h2>`),$(`<p class="rwhint">每隊可以押一匹馬（也可以不押）。押中拿回「押金 × 賠率」，沒押中的押金進營火基金。</p>`));
+    m.append($(`<p class="eyebrow">Naadam Horse Race</p>`),$(`<h2 class="disname">🏇 那達慕賽馬</h2>`),$(`<p class="rwhint">每隊可以押一匹馬（也可以不押）。<b>押中</b>：拿回「押金 × 賠率」，例如押 100 在 ×4 的小黑，拿回 400，<b>淨賺 300</b>。<b>沒押中</b>：押金沒收，進營火基金。</p>`));
     const hz=$(`<div class="horses">${HORSES.map((h,k)=>`<div class="hcard" style="--hc:${h.col}"><span class="hno">${k+1}</span><span class="hic">🐎</span><b>${h.n}</b><span class="hodds">賠率 ×${h.odds}</span></div>`).join("")}</div>`);m.append(hz);
     const tb=$(`<div class="bettbl"></div>`);m.append(tb);
     const draw=()=>{tb.innerHTML=c.teams.map((tn,t)=>`<div class="betrow" style="--tc:${TEAMC[t]}"><span class="av" style="background:${TEAMC[t]}">${AV(t)}</span><b class="bn">${esc(tn)}</b><span class="tmeta">有 ${W[t]}</span>
@@ -2884,7 +2884,7 @@ function nadaam(cb){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:10
         if(el<Math.max(...T)+150)requestAnimationFrame(step);else finish()};
       requestAnimationFrame(step);
       const finish=()=>{const H=HORSES[win];call.textContent=`🏆 ${win+1} 號「${H.n}」贏了！`;track.querySelectorAll(".lane")[win].classList.add("won");sfx("bonus");confetti(260);
-        const lines=[];c.teams.forEach((tn,t)=>{const b=bets[t];if(b.h<0||!b.a)return;if(b.h===win){const x=b.a*(H.odds-1);add(t,x);lines.push(`<span class="good">🎉 ${esc(tn)} 押中！+${x}</span>`)}else{donate(t,b.a);lines.push(`<span class="bad">${esc(tn)} 沒押中 −${b.a}（進營火基金）</span>`)}});
+        const lines=[];c.teams.forEach((tn,t)=>{const b=bets[t];if(b.h<0||!b.a)return;if(b.h===win){const x=b.a*(H.odds-1);add(t,x);lines.push(`<span class="good">🎉 ${esc(tn)} 押中！押 ${b.a} × ${H.odds} 拿回 ${b.a*H.odds}，淨賺 +${x}</span>`)}else{donate(t,b.a);lines.push(`<span class="bad">${esc(tn)} 押 ${HORSES[b.h].n} 沒中，押金 −${b.a}（進營火基金）</span>`)}});
         logAdd(`🏇 那達慕賽馬：${win+1} 號${H.n}獲勝`);save();render();
         m.append($(`<div class="raceres">${lines.join("")||"<span>這次沒有小隊下注。</span>"}</div>`));
         const a3=$(`<div class="mact" style="justify-content:center"><button class="btn primary">回到草原</button></div>`);a3.querySelector("button").onclick=()=>{closeModal();render();if(cb)cb()};m.append(a3);setTimeout(()=>a3.querySelector("button").focus(),40)}};
