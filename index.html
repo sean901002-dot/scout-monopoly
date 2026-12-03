@@ -550,6 +550,41 @@ p{margin:0}
 .landdice .ld{width:80px;height:80px;border-radius:18px;border:4px solid var(--accent);background:#fff;display:flex;align-items:center;justify-content:center;font-size:44px;font-family:Georgia,serif}
 .landdice .vs{font-weight:900;font-size:24px;color:var(--soft)}
 @media (max-width:560px){.tier.landopts{grid-template-columns:1fr}}
+.stallpick{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.stallpick .btn{padding:8px 14px}
+.hotline{font-size:20px;font-weight:800;color:#E8175D;margin:-6px 0 0}
+.fxbar{font-size:clamp(13px,1.4vw,17px);font-weight:800;background:#E3F2FF;color:#1E3A8A;border-radius:999px;padding:4px 14px;margin:0}
+.newsm{max-width:760px}
+.newsrow{display:flex;gap:14px;align-items:center;border-radius:18px;padding:12px 16px;text-align:left}
+.newsrow.up{background:#FFE4EC}.newsrow.dn{background:#E3FFF0}
+.newsrow .nic{font-size:48px}
+.newsrow b{font-size:clamp(20px,2.4vw,28px)}
+.newsrow p{margin:4px 0 0;font-size:clamp(15px,1.6vw,19px)}
+.racem{max-width:980px}
+.horses{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hcard{border:3px solid var(--hc);border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff}
+.hcard .hno{background:var(--hc);color:#fff;border-radius:999px;padding:0 10px;font-weight:900}
+.hcard .hic{font-size:40px;transform:scaleX(-1)}
+.hcard .hodds{font-weight:900;color:#E8175D}
+.bettbl{display:flex;flex-direction:column;gap:6px}
+.betrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:2px solid color-mix(in srgb,var(--tc) 40%,#fff);border-radius:14px;padding:6px 10px}
+.betrow .bn{min-width:5em}
+.betrow .bh,.betrow .ba{display:flex;gap:4px;flex-wrap:wrap}
+.betrow .pchip.on{background:var(--hc,var(--accent));border-color:var(--hc,var(--accent));color:#fff}
+.betrow .ba .pchip.on{background:var(--accent);border-color:var(--accent)}
+.betrow .pchip:disabled{opacity:.35}
+.track{position:relative;background:repeating-linear-gradient(90deg,#9BD97A 0 40px,#8ED36E 40px 80px);border-radius:16px;padding:6px 0;border:4px solid #6B4423}
+.lane{position:relative;height:54px;border-bottom:2px dashed rgba(255,255,255,.7)}
+.lane:last-of-type{border-bottom:0}
+.lane .lno{position:absolute;left:6px;top:13px;width:26px;height:26px;border-radius:50%;background:var(--hc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.lane .runner{position:absolute;top:2px;left:30px;font-size:44px;transform:scaleX(-1);filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+.lane .lname{position:absolute;right:46px;top:15px;font-weight:800;color:#2E6B3A;opacity:.6}
+.lane.won{background:rgba(255,215,0,.45)}
+.finish{position:absolute;right:6px;top:0;bottom:0;display:flex;align-items:center;font-size:30px;border-left:6px dashed #fff;padding-left:4px}
+.racecall{text-align:center;font-size:clamp(20px,2.4vw,28px);font-weight:900;margin:0}
+.raceres{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:clamp(17px,1.9vw,22px);font-weight:800}
+.raceres .good{color:var(--good)}.raceres .bad{color:var(--bad)}
+@media (max-width:640px){.horses{grid-template-columns:repeat(2,1fr)}}
 /* dopamine accents */
 body{background-color:var(--bg);background-image:radial-gradient(circle at 6% 10%,var(--deco1) 0 140px,transparent 141px),radial-gradient(circle at 96% 30%,var(--deco2) 0 180px,transparent 181px),radial-gradient(circle at 40% 105%,var(--deco3) 0 220px,transparent 221px);background-attachment:fixed}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 0 var(--ink)}
@@ -2548,7 +2583,7 @@ function stageMeta(t){const st=view.stage;
   if(st==="world")return TICKET()[t]?"・🎫 免費機票":"";
   if(st==="mongolia")return (herdN(t)?`・🐎 牲畜值 ${herdN(t)*HERDV}`:"")+(MGCASH()[t]?"・🔒 下次只能拿牲畜":"");
   return ""}
-const STAGETIP={taiwan:`🗺️ 答對景點題蓋章・集滿 ${STAMPN} 章 +${STAMPB}`,world:`🛂 答對收集國旗・集滿 ${FLAGN} 面 +${FLAGB}・✈️ 可搭飛機擲 2 骰`,mongolia:`🐎 答對選「全額」或「⅓ 錢＋牲畜」・選錢後下次只能拿牲畜・每隻牲畜結算值 ${HERDV}・五畜到齊 +${HERDB}・小心白災`};
+const STAGETIP={taiwan:`🏮 答對可以擺夜市攤・客人越多越旺・集滿 ${STAMPN} 章 +${STAMPB}`,world:`💱 每輪國際新聞改變匯率・集滿 ${FLAGN} 面國旗 +${FLAGB}・✈️ 可搭飛機`,mongolia:`🐎 答對選全額或⅓錢＋牲畜・牲畜每隻值 ${HERDV}・五畜到齊 +${HERDB}・🏇 每 2 輪那達慕賽馬`};
 function leader(t){const w=WAL(),mx=Math.max(...w);return w[t]===mx&&w.filter(x=>x===mx).length===1&&mx>0}
 const SND={on:(()=>{try{return localStorage.getItem("scout-snd")!=="0"}catch(e){return true}})(),ctx:null};
 function actx(){if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();SND.out=SND.ctx.createGain();SND.out.gain.value=1.6;const comp=SND.ctx.createDynamicsCompressor();SND.out.connect(comp).connect(SND.ctx.destination)}if(SND.ctx.state!=="running")SND.ctx.resume();return SND.ctx}
@@ -2631,8 +2666,9 @@ function renderHome(app){
 function cellPos(i){if(i<=6)return[1,i+1];if(i<=12)return[i-5,7];if(i<=18)return[7,7-(i-12)];return[7-(i-18),1]}
 function renderGame(app){
   const c=cls(),g=G();if(!g){view.screen="home";return render()}
-  const top=$(`<div class="top"><button class="btn small" id="home">← 回首頁</button><div><p class="eyebrow">${ST.eyebrow}</p><h1>${esc(c.name)}・${ST.title}</h1></div><div class="spacer"></div><p class="status" id="status"></p><button class="btn small" id="bankbtn">🏦 童軍銀行</button><button class="btn small" id="ioubtn">📜 借據</button><button class="btn small" id="snd">${SND.on?"🔊 音效":"🔇 靜音"}</button><button class="btn small" id="undo" ${undo?"":"disabled"}>復原上一步</button>${g.done?`<button class="btn small" id="reopen">繼續這一站</button>`:`<button class="btn small" id="end">結束遊戲</button>`}</div>`);
+  const top=$(`<div class="top"><button class="btn small" id="home">← 回首頁</button><div><p class="eyebrow">${ST.eyebrow}</p><h1>${esc(c.name)}・${ST.title}</h1></div><div class="spacer"></div><p class="status" id="status"></p><button class="btn small" id="bankbtn">🏦 童軍銀行</button><button class="btn small" id="ioubtn">📜 借據</button>${view.stage==="mongolia"?`<button class="btn small" id="racebtn">🏇 賽馬</button>`:""}<button class="btn small" id="snd">${SND.on?"🔊 音效":"🔇 靜音"}</button><button class="btn small" id="undo" ${undo?"":"disabled"}>復原上一步</button>${g.done?`<button class="btn small" id="reopen">繼續這一站</button>`:`<button class="btn small" id="end">結束遊戲</button>`}</div>`);
   top.querySelector("#home").onclick=()=>{if(busy)return;view.screen="home";undo=null;render()};
+  {const rb2=top.querySelector("#racebtn");if(rb2)rb2.onclick=()=>{if(!busy&&!document.querySelector(".overlay"))nadaam()}}
   top.querySelector("#ioubtn").onclick=()=>{if(!busy&&!document.querySelector(".overlay"))iouList(null)};
   top.querySelector("#bankbtn").onclick=()=>{if(!busy&&!document.querySelector(".overlay"))bankModal(G().turn,null)};
   top.querySelector("#snd").onclick=()=>{SND.on=!SND.on;try{localStorage.setItem("scout-snd",SND.on?"1":"0")}catch(e){}if(SND.on)sfx("right");render()};
@@ -2646,14 +2682,14 @@ function renderGame(app){
     const corner=["go","fire","aid","camp","lost"].includes(cell.k);
     let inner="";
     const icv=cellIcon(cell),ic=icv?`<span class="ic">${icv}</span>`:"";
-    if(cell.k==="p")inner=`<span class="band" style="background:${CATS[cell.cat].c}"></span>${landBadge(i)}${ic}<span class="nm">${cell.n}</span><span class="val">${OWN()[i]?`${LANDLV[OWN()[i].lv].ic} 營地費 ${landTollEff(i)}${landMult(i)>1?` ×${landMult(i)}`:""}`:CATS[cell.cat].n.split("・").pop()}</span>`;
+    if(cell.k==="p")inner=`<span class="band" style="background:${CATS[cell.cat].c}"></span>${landBadge(i)}${ic}<span class="nm">${cell.n}</span><span class="val">${OWN()[i]?`${LV(OWN()[i].lv).ic} ${TERM().fee} ${landTollEff(i)}${landMult(i)>1?` ×${landMult(i)}`:""}`:CATS[cell.cat].n.split("・").pop()}</span>`;
     else if(cell.k==="chance"||cell.k==="fate")inner=`<span class="band" style="background:${cell.k==="chance"?"var(--c-scout)":"var(--c-aid)"}"></span>${ic}<span class="nm">${cell.n}</span><span class="val">${cell.k==="chance"?"Chance":"Fate"}</span>`;
     else inner=`${ic}<span class="nm">${cell.n}</span><span class="val">${cell.k==="fire"?`基金 ${g.pot||0}`:cell.d}</span>`;
     const here=g.pos.map((p,t)=>p===i?t:-1).filter(t=>t>=0);
     const toks=here.length?`<span class="tokens">${here.map(t=>`<span class="tok av${t===hopT?" hop":""}" style="background:${TEAMC[t]}" title="${esc(c.teams[t])}">${AV(t)}</span>`).join("")}</span>`:"";
     board.append($(`<div class="cell ${corner?"corner":""} ${cell.k==="lost"?"lostc":""}${cell.k==="aid"?" aidc":""} ${here.includes(g.turn)&&!g.done?"hl":""}${OWN()[i]?" owned":""}" style="grid-row:${r};grid-column:${col}${OWN()[i]?`;--oc:${TEAMC[OWN()[i].t]}`:""}">${inner}${toks}</div>`));
   });
-  board.append($(`<div class="center">${SCENES[view.stage]?SCENES[view.stage]():""}<p class="round">不限圈數・想停就按「結束遊戲」</p><p class="stagetip">${STAGETIP[view.stage]||""}</p><p class="pot">營火基金 <b>${g.pot||0}</b> 童軍幣</p><p class="title">輪到</p><div class="turnbox"><span class="tok av turnav" style="background:${TEAMC[g.turn]}">${AV(g.turn)}</span>${esc(c.teams[g.turn])}</div><div class="dice"><div class="die" id="die" aria-label="骰子 ${g.die} 點"></div>${view.stage==="world"?`<div class="die" id="die2" ${g.die2?"":"hidden"}></div>`:""}</div><div class="rollrow"><button class="btn primary roll" id="roll" ${g.done?"disabled":""}>${view.stage==="world"?"🚶 陸路・1 骰":"擲骰子"}</button>${view.stage==="world"?`<button class="btn roll" id="fly" ${g.done||(!TICKET()[g.turn]&&WAL()[g.turn]<FLY)?"disabled":""}>✈️ 飛機・2 骰（${TICKET()[g.turn]?"免費":`−${FLY}`}）</button>`:""}</div><p class="lastlog">${esc(g.log[0]||"按「擲骰子」開始！")}</p></div>`));
+  board.append($(`<div class="center">${SCENES[view.stage]?SCENES[view.stage]():""}<p class="round">不限圈數・想停就按「結束遊戲」</p><p class="stagetip">${STAGETIP[view.stage]||""}</p>${view.stage==="world"?fxBar():""}<p class="pot">營火基金 <b>${g.pot||0}</b> 童軍幣</p><p class="title">輪到</p><div class="turnbox"><span class="tok av turnav" style="background:${TEAMC[g.turn]}">${AV(g.turn)}</span>${esc(c.teams[g.turn])}</div><div class="dice"><div class="die" id="die" aria-label="骰子 ${g.die} 點"></div>${view.stage==="world"?`<div class="die" id="die2" ${g.die2?"":"hidden"}></div>`:""}</div><div class="rollrow"><button class="btn primary roll" id="roll" ${g.done?"disabled":""}>${view.stage==="world"?"🚶 陸路・1 骰":"擲骰子"}</button>${view.stage==="world"?`<button class="btn roll" id="fly" ${g.done||(!TICKET()[g.turn]&&WAL()[g.turn]<FLY)?"disabled":""}>✈️ 飛機・2 骰（${TICKET()[g.turn]?"免費":`−${FLY}`}）</button>`:""}</div><p class="lastlog">${esc(g.log[0]||"按「擲骰子」開始！")}</p></div>`));
   wrap.append(board);
   const side=$(`<div class="side"></div>`);
   c.teams.forEach((_,t)=>{
@@ -2713,6 +2749,66 @@ async function moveBy(t,n){
   hopT=-1;return false;
 }
 // ---------- 營地地產：買地、升級、過路選擇 ----------
+// ---------- 三站專屬玩法 ----------
+// 台灣：夜市擺攤
+const STALLS=[["🧋","珍奶攤"],["🍗","雞排攤"],["🍢","臭豆腐攤"],["🍧","剉冰攤"],["🥟","小籠包攤"],["🎯","打彈珠攤"]];
+const TWLV={1:{ic:"🛒",n:"小攤車"},2:{ic:"🏪",n:"店面"},3:{ic:"🏮",n:"老字號"}};
+const HOTM=[1,1.2,1.5,2];
+function LV(lv){return view.stage==="taiwan"?TWLV[lv]:LANDLV[lv]}
+function landHot(i){const o=OWN()[i];return view.stage==="taiwan"&&o?HOTM[Math.min(3,o.hot||0)]:1}
+function hotTxt(i){const o=OWN()[i];const h=Math.min(3,(o&&o.hot)||0);return h>=3?"🔥🔥🔥 排隊名店":h?"🔥".repeat(h)+" 人氣上升":"還沒有客人"}
+function stallOf(i){const o=OWN()[i];return o&&o.stall!=null?STALLS[o.stall]:null}
+function TERM(){return view.stage==="taiwan"?{land:"攤位",fee:"消費",owner:"攤主",buy:"擺攤"}:{land:"營地",fee:"營地費",owner:"營主",buy:"紮營"}}
+
+// 世界：匯率波動
+const FXCUR={"var(--c-eng)":["歐洲","歐元","💶"],"var(--c-culture)":["亞洲","日圓等亞洲貨幣","💴"],"var(--c-nature)":["美洲","美元","💵"],"var(--c-scout)":["非洲","肯亞先令","🦁"],"var(--c-aid)":["大洋洲","澳幣","🦘"]};
+function fxRate(i){if(view.stage!=="world")return 1;return ((G().fx||{})[landKey(i)])||1}
+function landBuyPrice(i){return Math.round(landPrice(i)*fxRate(i)/10)*10}
+function fxBar(){const fx=G().fx||{};const k=Object.keys(fx);if(!k.length)return "";return `<p class="fxbar">📰 本輪匯率：${k.map(x=>{const C=FXCUR[x]||["","",""];return `${C[2]} ${C[0]} ${fx[x]>1?"↑":"↓"}×${fx[x]}`}).join("　")}</p>`}
+function worldNews(){const g=G(),keys=Object.keys(FXCUR).filter(k=>ST.cells.some(c=>c.k==="p"&&CATS[c.cat].c===k));if(keys.length<2)return;
+  const a=keys.splice(Math.floor(Math.random()*keys.length),1)[0],b=keys[Math.floor(Math.random()*keys.length)];
+  const up=[1.3,1.5][Math.floor(Math.random()*2)],dn=[0.7,0.8][Math.floor(Math.random()*2)];g.fx={[a]:up,[b]:dn};g.fxN=(g.fxN||0)+1;
+  const A=FXCUR[a],B=FXCUR[b];logAdd(`📰 國際新聞：${A[1]}升值（${A[0]} ×${up}）、${B[1]}貶值（${B[0]} ×${dn}）`);save();render();sfx("hint");
+  modal(m=>{m.classList.add("newsm");m.append($(`<p class="eyebrow">World News #${g.fxN}</p>`),$(`<h2 class="disname">📰 國際新聞</h2>`),
+    $(`<div class="newsrow up"><span class="nic">${A[2]}</span><div><b>${A[1]}升值！</b><p>${A[0]}的地價和營地費 <b>×${up}</b>：去${A[0]}花錢變貴，在${A[0]}有營地的小隊收入變多。</p></div></div>`),
+    $(`<div class="newsrow dn"><span class="nic">${B[2]}</span><div><b>${B[1]}貶值！</b><p>${B[0]}的地價和營地費 <b>×${dn}</b>：現在去${B[0]}買地比較便宜，是投資的好時機？</p></div></div>`),
+    $(`<div class="moneytip"><b>💡 理財小教室・匯率</b><p>💱 <b>匯率</b>就是用我們的錢換外國錢的價格。外幣<b>升值</b>，代表要用更多台幣才換得到，出國買東西變貴；外幣<b>貶值</b>就變便宜。</p><p>📉 匯率每天都在變，所以出國前換錢、在國外投資都要注意匯率的風險。</p></div>`),$(`<p class="tmeta">這個匯率維持到下一輪新聞。</p>`));
+    const a2=$(`<div class="mact" style="justify-content:center"><button class="btn primary">知道了</button></div>`);a2.querySelector("button").onclick=()=>{closeModal();render()};m.append(a2);setTimeout(()=>a2.querySelector("button").focus(),40)})}
+
+// 蒙古：那達慕賽馬
+const HORSES=[{n:"閃電",odds:2,p:.4,col:"#FF4D6D"},{n:"草原風",odds:3,p:.27,col:"#3A86FF"},{n:"小黑",odds:4,p:.2,col:"#2A1F5C"},{n:"老將",odds:6,p:.13,col:"#FFB703"}];
+function nadaam(){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}));sfx("bonus");
+  modal(m=>{m.classList.add("racem");
+    m.append($(`<p class="eyebrow">Naadam Horse Race</p>`),$(`<h2 class="disname">🏇 那達慕賽馬</h2>`),$(`<p class="rwhint">每隊可以押一匹馬（也可以不押）。押中拿回「押金 × 賠率」，沒押中的押金進營火基金。</p>`));
+    const hz=$(`<div class="horses">${HORSES.map((h,k)=>`<div class="hcard" style="--hc:${h.col}"><span class="hno">${k+1}</span><span class="hic">🐎</span><b>${h.n}</b><span class="hodds">賠率 ×${h.odds}</span></div>`).join("")}</div>`);m.append(hz);
+    const tb=$(`<div class="bettbl"></div>`);m.append(tb);
+    const draw=()=>{tb.innerHTML=c.teams.map((tn,t)=>`<div class="betrow" style="--tc:${TEAMC[t]}"><span class="av" style="background:${TEAMC[t]}">${AV(t)}</span><b class="bn">${esc(tn)}</b><span class="tmeta">有 ${W[t]}</span>
+      <span class="bh">${HORSES.map((h,k)=>`<button class="pchip${bets[t].h===k?" on":""}" data-t="${t}" data-h="${k}" style="--hc:${h.col}">${k+1} ${h.n}</button>`).join("")}<button class="pchip${bets[t].h<0?" on":""}" data-t="${t}" data-h="-1">不押</button></span>
+      <span class="ba">${[100,200,300].map(a=>`<button class="pchip${bets[t].a===a&&bets[t].h>=0?" on":""}" data-t="${t}" data-a="${a}" ${W[t]<a||bets[t].h<0?"disabled":""}>${a}</button>`).join("")}</span></div>`).join("");
+      tb.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;bets[t].h=+b.dataset.h;if(bets[t].h>=0&&W[t]<bets[t].a){bets[t].a=[300,200,100].find(x=>W[t]>=x)||0;if(!bets[t].a)bets[t].h=-1}sfx("stamp");draw()});
+      tb.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{bets[+b.dataset.t].a=+b.dataset.a;draw()})};
+    draw();
+    const tip=$(`<div class="moneytip"><b>💡 理財小教室・莊家優勢</b><p>每匹馬「賠率 × 贏的機率」都比 1 小（例如閃電：贏的機率約 40%，賠率 ×2，平均只拿回 0.8 倍）。所以<b>長期一直押，一定是虧錢的</b>，這就是賭博的莊家優勢，賭博不是賺錢的方法！</p></div>`);m.append(tip);
+    const a=$(`<div class="mact"><button class="btn">這次不辦</button><button class="btn primary big">🏁 開跑！</button></div>`);m.append(a);
+    a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();render()};
+    a.querySelector(".primary").onclick=()=>{a.remove();tip.remove();tb.querySelectorAll("button").forEach(b=>b.disabled=true);hz.remove();
+      let r=Math.random(),win=0;while(r>=HORSES[win].p&&win<HORSES.length-1){r-=HORSES[win].p;win++}
+      const T=HORSES.map((_,k)=>k===win?4200:4500+Math.random()*1300),ph=HORSES.map(()=>Math.random()*6);
+      const track=$(`<div class="track">${HORSES.map((h,k)=>`<div class="lane" style="--hc:${h.col}"><span class="lno">${k+1}</span><span class="runner" id="rn${k}">🐎</span><span class="lname">${h.n}</span></div>`).join("")}<div class="finish">🏁</div></div>`);
+      const call=$(`<p class="racecall">🎙️ 預備……開跑！</p>`);tb.before(track,call);sfx("dice");
+      const t0=performance.now();let lastLead=-1;
+      const step=now=>{const el=now-t0;let lead=0,best=-1;
+        HORSES.forEach((h,k)=>{let x=Math.min(1,el/T[k]+0.025*Math.sin(el/260+ph[k])*(el<T[k]?1:0));x=Math.max(0,x);if(x>best){best=x;lead=k}const rn=track.querySelector("#rn"+k);rn.style.left=`calc(${(x*88).toFixed(2)}% + 30px)`});
+        if(lead!==lastLead&&el>500&&el<4100){lastLead=lead;call.textContent=`🎙️ ${HORSES[lead].n}衝到最前面了！`;sfx("dice")}
+        if(el<Math.max(...T)+150)requestAnimationFrame(step);else finish()};
+      requestAnimationFrame(step);
+      const finish=()=>{const H=HORSES[win];call.textContent=`🏆 ${win+1} 號「${H.n}」贏了！`;track.querySelectorAll(".lane")[win].classList.add("won");sfx("bonus");confetti(260);
+        const lines=[];c.teams.forEach((tn,t)=>{const b=bets[t];if(b.h<0||!b.a)return;if(b.h===win){const x=b.a*(H.odds-1);add(t,x);lines.push(`<span class="good">🎉 ${esc(tn)} 押中！+${x}</span>`)}else{donate(t,b.a);lines.push(`<span class="bad">${esc(tn)} 沒押中 −${b.a}（進營火基金）</span>`)}});
+        logAdd(`🏇 那達慕賽馬：${win+1} 號${H.n}獲勝`);save();render();
+        m.append($(`<div class="raceres">${lines.join("")||"<span>這次沒有小隊下注。</span>"}</div>`));
+        const a3=$(`<div class="mact" style="justify-content:center"><button class="btn primary">回到草原</button></div>`);a3.querySelector("button").onclick=()=>{closeModal();render()};m.append(a3);setTimeout(()=>a3.querySelector("button").focus(),40)}};
+    setTimeout(()=>a.querySelector(".primary").focus(),40)})}
+
 const LANDLV={1:{ic:"⛺",n:"帳篷營地"},2:{ic:"🛖",n:"小木屋"},3:{ic:"🏕️",n:"豪華營地"}};
 function OWN(){const g=G();g.own=g.own||{};return g.own}
 function landPrice(i){const n=ST.cells.length;return 200+Math.min(3,Math.floor(i/(n/4)))*50}
@@ -2723,7 +2819,7 @@ function landKey(i){return CATS[ST.cells[i].cat].c}
 function landGroup(i){const k=landKey(i);return ST.cells.map((c,j)=>c.k==="p"&&CATS[c.cat].c===k?j:-1).filter(j=>j>=0)}
 function landGroupOwned(t,i){return landGroup(i).filter(j=>OWN()[j]&&OWN()[j].t===t).length}
 function landMult(i){const o=OWN()[i];if(!o)return 1;const n=landGroup(i).length,k=landGroupOwned(o.t,i);return n>=2&&k===n?2:n>=3&&k>=2?1.5:1}
-function landTollEff(i){const o=OWN()[i];return o?Math.round(landToll(i,o.lv)*landMult(i)/10)*10:0}
+function landTollEff(i){const o=OWN()[i];return o?Math.round(landToll(i,o.lv)*Math.min(3,landMult(i)*landHot(i))*fxRate(i)/10)*10:0}
 function landSetsDone(t){const seen=new Set();let n=0;landsOf(t).forEach(([i])=>{const k=landKey(i);if(seen.has(k))return;seen.add(k);if(landMult(i)===2)n++});return n}
 const WCONT={"var(--c-eng)":"歐洲","var(--c-scout)":"非洲","var(--c-culture)":"亞洲","var(--c-aid)":"大洋洲","var(--c-nature)":"美洲"};
 function landGroupLabel(i){return view.stage==="world"?(WCONT[landKey(i)]||""):CATS[ST.cells[i].cat].n}
@@ -2735,30 +2831,32 @@ function landGroupNames(i){return landGroup(i).map(j=>ST.cells[j].n).join("、")
 function landSpent(i,lv){return landPrice(i)+upCost(i)*(lv-1)}
 function landsOf(t){return Object.entries(OWN()).filter(([i,o])=>o.t===t).map(([i,o])=>[+i,o])}
 function landValue(t){return Math.round(landsOf(t).reduce((a,[i,o])=>a+landSpent(i,o.lv)*(landMult(i)===2?1:.5),0)/10)*10}
-function landMeta(t){const L=landsOf(t),d=landSetsDone(t);return L.length?`・⛺ ${L.length} 塊營地${d?`・🎨 ${d} 組同色到齊`:""}`:""}
-function landBadge(i){const o=OWN()[i];const mu=o?landMult(i):1;return o?`<span class="land lv${o.lv}${mu===2?" set":mu>1?" half":""}" style="background:${TEAMC[o.t]}" title="${esc(cls().teams[o.t])}・${LANDLV[o.lv].n}">${LANDLV[o.lv].ic}</span>`:""}
+function landMeta(t){const L=landsOf(t),d=landSetsDone(t),TW=view.stage==="taiwan";return L.length?`・${TW?`🏮 ${L.length} 個攤位`:`⛺ ${L.length} 塊營地`}${TW&&L.some(([,o])=>(o.hot||0)>=3)?"・🔥 有排隊名店":""}${d?`・🎨 ${d} 組同色到齊`:""}`:""}
+function landBadge(i){const o=OWN()[i];const mu=o?landMult(i):1;return o?`<span class="land lv${o.lv}${mu===2?" set":mu>1?" half":""}" style="background:${TEAMC[o.t]}" title="${esc(cls().teams[o.t])}・${LV(o.lv).n}">${stallOf(i)?stallOf(i)[0]:LV(o.lv).ic}${view.stage==="taiwan"&&(o.hot||0)>=3?"🔥":""}</span>`:""}
 function landHead(t,cell,chipTxt,chipCol){const c=cls();return $(`<div class="mtag"><span class="chip" style="background:${chipCol};color:#fff">${chipTxt}</span><span class="chip">${esc(cell.n)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${AV(t)} ${esc(c.teams[t])}</span></div>`)}
 function landFlow(t){const g=G(),i=g.pos[t],o=OWN()[i];if(!o||o.t===t)return Promise.resolve();return landVisit(t,i)}
 // 答對才能買地／升級：在這一回合結束前跳出
 function landAfter(t){const g=G(),i=g.pos[t],cell=ST.cells[i];if(!cell||cell.k!=="p")return;const o=OWN()[i];if(o&&o.t!==t)return;g.landOffer={t,i}}
 function landOfferNow(){const g=G(),L=g.landOffer;if(!L)return null;delete g.landOffer;const o=OWN()[L.i],W=WAL();
-  if(!o)return W[L.t]>=landPrice(L.i)?landBuy(L.t,L.i):null;
+  if(!o)return W[L.t]>=landBuyPrice(L.i)?landBuy(L.t,L.i):null;
   if(o.t===L.t&&o.lv<3&&W[L.t]>=upCost(L.i))return landUp(L.t,L.i);return null}
-function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=landPrice(i);
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」紮營嗎？</h2>`),$(walletBar(t,p)),$(landColorSummary(t,i)),
-    $(`<div class="bankrules"><div><b>買地</b><span>花 <b>${p}</b> 童軍幣買下這塊營地</span></div><div><b>收營地費</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（🛖 ${landToll(i,2)}・🏕️ ${landToll(i,3)}）</span></div><div><b>結算</b><span>營地價值的一半算進總分（同色集滿算全額）</span></div>${landGroup(i).length>=2?`<div><b>🎨 同色</b><span>這一色共 <b>${landGroup(i).length}</b> 塊（${esc(landGroupNames(i))}），你們已經有 <b>${landGroupOwned(t,i)}</b> 塊。${landGroup(i).length>=3?"有 2 塊營地費 ×1.5、":""}集滿營地費 <b>×2</b></span></div>`:""}</div>`),
+function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=landBuyPrice(i),TW=view.stage==="taiwan",fr=fxRate(i);
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,TW?"🏮 空攤位":"🏕️ 空營地","#21C17A"),$(`<div class="landbig">${TW?"🏮":"⛺"}</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」${TERM().buy}嗎？</h2>`),$(walletBar(t,p)),fr!==1?$(`<p class="fxbar">${(FXCUR[landKey(i)]||[])[2]||""} 匯率 ×${fr}：原價 ${landPrice(i)} → 現在 ${p}</p>`):"",$(landColorSummary(t,i)),
+    $(`<div class="bankrules"><div><b>${TW?"擺攤":"買地"}</b><span>花 <b>${p}</b> 童軍幣${TW?"在這裡開一個夜市攤位":"買下這塊營地"}</span></div><div><b>${TW?"客人消費":"收營地費"}</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（${LV(2).ic} ${landToll(i,2)}・${LV(3).ic} ${landToll(i,3)}）</span></div>${TW?`<div><b>🔥 人氣</b><span>每有一隊來<b>光顧消費</b>，人氣 +1；3 次變成<b>排隊名店</b>，消費 ×2</span></div>`:""}<div><b>結算</b><span>營地價值的一半算進總分（同色集滿算全額）</span></div>${landGroup(i).length>=2?`<div><b>🎨 同色</b><span>這一色共 <b>${landGroup(i).length}</b> 塊（${esc(landGroupNames(i))}），你們已經有 <b>${landGroupOwned(t,i)}</b> 塊。${landGroup(i).length>=3?"有 2 塊營地費 ×1.5、":""}集滿營地費 <b>×2</b></span></div>`:""}</div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b>
         <p>📈 <b>回本計算</b>：花 ${p}，每次收 ${landToll(i,1)}，別隊要走進來 <b>${Math.ceil(p/landToll(i,1))} 次</b>才回本，之後才是賺的。</p>
         ${landGroup(i).length>=2?`<p>🎯 <b>集中投資</b>：同一色集滿，收入會變 2 倍；但錢都投在同一區，萬一沒人走過去就收不到。</p>`:""}<p>⚖️ <b>機會成本</b>：這 ${p} 也可以拿去挑戰題目賺錢，買地就少了這筆現金。</p>
         <p>${WAL()[t]-p<300?`⚠️ <b>緊急預備金</b>：買完只剩 <b>${WAL()[t]-p}</b>，遇到災害或扣錢可能要借錢！`:`💰 <b>現金流</b>：買完還剩 ${WAL()[t]-p}，記得留一點緊急預備金。`}</p></div>`));
-    const a=$(`<div class="mact"><button class="btn">不用了</button><button class="btn primary">⛺ 花 ${p} 買下</button></div>`);m.append(a);
+    if(TW)m.append($(`<div class="moneytip"><b>💡 行銷小教室・口碑</b><p>🗣️ 客人越多、口碑越好，生意就越好。熱門的攤位會吸引更多人排隊——這就是<b>口碑行銷</b>。</p></div>`));
+    const a=$(`<div class="mact"><button class="btn">不用了</button>${TW?`<span class="stallpick">${STALLS.map((x,k)=>`<button class="btn primary" data-s="${k}">${x[0]} 開${x[1]}</button>`).join("")}</span>`:`<button class="btn primary">⛺ 花 ${p} 買下</button>`}</div>`);m.append(a);
     a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();res()};
-    a.querySelector(".primary").onclick=()=>{fine(t,p);OWN()[i]={t,lv:1};logAdd(`⛺ ${c.teams[t]} 花 ${p} 買下「${cell.n}」營地`);sfx("stamp");confetti(100);
+    const buy=k=>{fine(t,p);OWN()[i]=TW?{t,lv:1,stall:k,hot:0}:{t,lv:1};logAdd(TW?`🏮 ${c.teams[t]} 花 ${p} 在「${cell.n}」開了${STALLS[k][1]}`:`⛺ ${c.teams[t]} 花 ${p} 買下「${cell.n}」營地`);sfx("stamp");confetti(100);
       const mu=landMult(i);if(mu===2){logAdd(`🎨 ${c.teams[t]} 集滿同色營地（${landGroupNames(i)}），營地費 ×2！`);toastMsg(`🎨 ${c.teams[t]} 集滿同色營地！營地費加倍`);sfx("bonus");confetti(360)}else if(mu>1)toastMsg(`🎨 ${c.teams[t]} 有 2 塊同色營地，營地費 ×1.5`);
       save();render();closeModal();res()};
+    a.querySelectorAll(".primary").forEach(b=>b.onclick=()=>buy(b.dataset.s!=null?+b.dataset.s:null));
     setTimeout(()=>a.querySelector(".primary").focus(),40)})})}
-function landUp(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],u=upCost(i),N=LANDLV[o.lv+1];
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"⬆️ 營地升級","#FFB703"),$(`<div class="landbig">${LANDLV[o.lv].ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">答對了！要把營地升級成${N.n}嗎？</h2>`),$(walletBar(t,u,"升級完")),
+function landUp(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],u=upCost(i),N=LV(o.lv+1);
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`⬆️ ${TERM().land}升級`,"#FFB703"),$(`<div class="landbig">${LV(o.lv).ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">答對了！要把${TERM().land}升級成${N.n}嗎？</h2>`),$(walletBar(t,u,"升級完")),
     $(`<div class="bankrules"><div><b>升級</b><span>花 <b>${u}</b> 童軍幣</span></div><div><b>營地費</b><span>${landTollEff(i)} → <b>${Math.round(landToll(i,o.lv+1)*landMult(i)/10)*10}</b>${landMult(i)>1?`（含同色 ×${landMult(i)}）`:""}</span></div></div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b><p>📈 <b>投資報酬</b>：花 ${u} 升級，每次多收 ${landToll(i,o.lv+1)-landToll(i,o.lv)}，要 <b>${Math.ceil(u/(landToll(i,o.lv+1)-landToll(i,o.lv)))} 次</b>才回本。</p><p>🧺 <b>不要把雞蛋放在同一個籃子</b>：錢都押在同一塊地，別隊沒走進來就收不到；也可以考慮買不同位置的地分散風險。</p>${WAL()[t]-u<300?`<p>⚠️ <b>緊急預備金</b>：升級完只剩 <b>${WAL()[t]-u}</b>。</p>`:""}</div>`));
     const a=$(`<div class="mact"><button class="btn">先不要</button><button class="btn primary">⬆️ 花 ${u} 升級</button></div>`);m.append(a);
@@ -2769,20 +2867,20 @@ function landShareSettle(t,ok,win){const g=G(),L=g.landShare;if(!L||L.t!==t)retu
   if(ok){const x=landPay(t,L.own,win/2);logAdd(`📝 ${c.teams[t]} 答對，分紅 ${x} 給 ${c.teams[L.own]}`);return `📝 答題分紅：獎金的一半 ${x} 給營主 ${c.teams[L.own]}`}
   const x=landPay(t,L.own,L.toll*2);logAdd(`📝 ${c.teams[t]} 答錯，付 2 倍營地費 ${x} 給 ${c.teams[L.own]}`);return `📝 答錯了，付 2 倍營地費 ${x} 給營主 ${c.teams[L.own]}`}
 function landPay(t,o,x){const W=WAL(),g=G();x=Math.max(0,Math.round(x/10)*10);W[t]-=x;W[o]+=x;g.earn[t]-=x;g.earn[o]+=x;return x}
-function landVisit(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],own=o.t,toll=landTollEff(i),mu=landMult(i),L=LANDLV[o.lv];
+function landVisit(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],own=o.t,toll=landTollEff(i),mu=landMult(i),L=LV(o.lv),TW=view.stage==="taiwan",st=stallOf(i),fr=fxRate(i),T=TERM();
   const hasItem=(view.stage==="taiwan"&&STAMPS()[t].length)||(view.stage==="world"&&FLAGSET()[t].length)||(view.stage==="mongolia"&&herdN(t)>0);
   const itemName=view.stage==="mongolia"?"一頭牲畜":view.stage==="world"?"一面國旗":"一枚章";
   sfx("hint");
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`${L.ic} ${esc(c.teams[own])} 的營地`,TEAMC[own]),$(`<div class="landbig"><span class="av big" style="background:${TEAMC[own]}">${AV(own)}</span>${L.ic}</div>`),
-    $(`<h2 class="ctitle">走進 ${esc(c.teams[own])} 的${L.n}！</h2>`),$(walletBar(t,toll,"直接付營地費")),$(`<p class="rwhint">營地費 <b>${toll}</b>${mu>1?`（🎨 同色營地 ×${mu}）`:""}，選一種方式：</p>`));
-    const box=$(`<div class="tier landopts"><button class="tbtn" data-k="pay"><b>💰 付營地費</b><span class="chipv">−${toll}</span><span class="tmeta">直接付給營主</span></button>
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`${st?st[0]:L.ic} ${esc(c.teams[own])} 的${T.land}`,TEAMC[own]),$(`<div class="landbig"><span class="av big" style="background:${TEAMC[own]}">${AV(own)}</span>${st?st[0]:L.ic}</div>`),
+    $(`<h2 class="ctitle">走進 ${esc(c.teams[own])} 的${TW&&st?`${st[1]}（${L.n}）`:L.n}！</h2>`),TW?$(`<p class="hotline">${hotTxt(i)}</p>`):"",$(walletBar(t,toll,TW?"光顧消費":"直接付營地費")),$(`<p class="rwhint">${T.fee} <b>${toll}</b>${mu>1?`（🎨 同色 ×${mu}）`:""}${landHot(i)>1?`（🔥 人氣 ×${landHot(i)}）`:""}${fr!==1?`（💱 匯率 ×${fr}）`:""}，選一種方式：</p>`));
+    const box=$(`<div class="tier landopts"><button class="tbtn" data-k="pay"><b>${TW?"🛍️ 光顧消費":"💰 付營地費"}</b><span class="chipv">−${toll}</span><span class="tmeta">${TW?"付給攤主，攤位人氣 +1":"直接付給營主"}</span></button>
       <button class="tbtn" data-k="share"><b>📝 答題分紅</b><span class="chipv">答對分一半</span><span class="tmeta">這一格的題目答對，獎金一半給營主・答錯付 2 倍營地費（${toll*2}）</span></button>
       <button class="tbtn" data-k="dice"><b>🎲 跟營主比骰子</b><span class="chipv">比大小</span><span class="tmeta">贏了免費・平手付一半・輸了付 1.5 倍</span></button>
       <button class="tbtn" data-k="gift" ${hasItem?"":"disabled"}><b>🎁 送營主禮物</b><span class="chipv">${itemName}</span><span class="tmeta">${hasItem?"用收藏品抵營地費":"你們沒有收藏品可以送"}</span></button></div>`);
     m.append(box,$(`<div class="moneytip"><b>💡 理財小教室・期望值</b><p>🎲 比骰子：贏 15/36（約 42%）免費、平手 6/36（約 17%）付一半、輸 15/36（約 42%）付 1.5 倍 → <b>平均大約付 ${Math.round(toll*25.5/36)}</b>，比直接付 ${toll} 少，但可能一次付 ${Math.round(toll*1.5/10)*10}。這就是<b>風險和報酬</b>：平均比較划算，不代表這一次一定划算。</p><p>📝 答題分紅：有把握答對就划算；沒把握的話，答錯要付 ${toll*2}。</p></div>`));const out=$(`<div class="landout"></div>`);m.append(out);
     const done=(txt,good)=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);const mt=m.querySelector(".moneytip");if(mt)mt.remove();logAdd(`${c.teams[t]} 在 ${c.teams[own]} 的營地：${txt}`);save();render();
       out.innerHTML=`<p class="result ${good?"good":"bad"}">${esc(txt)}</p><div class="mact"><button class="btn primary">繼續答題</button></div>`;const b=out.querySelector("button");b.onclick=()=>{closeModal();res()};setTimeout(()=>b.focus(),40)};
-    box.querySelector('[data-k="pay"]').onclick=()=>{landPay(t,own,toll);sfx("wrong");done(`付了營地費 ${toll} 給 ${c.teams[own]}`,false)};
+    box.querySelector('[data-k="pay"]').onclick=()=>{landPay(t,own,toll);sfx("wrong");if(TW){o.hot=(o.hot||0)+1;if(o.hot===3){toastMsg(`🔥 ${c.teams[own]} 的${st?st[1]:"攤位"}變成排隊名店！`);confetti(200)}}done(TW?`光顧消費 ${toll}，${st?st[1]:"攤位"}人氣 +1（${hotTxt(i)}）`:`付了營地費 ${toll} 給 ${c.teams[own]}`,false)};
     box.querySelector('[data-k="gift"]').onclick=()=>{const it=seizeItem(t,own);sfx("stamp");done(it?`送 ${c.teams[own]} ${it}，營地費免了！`:"沒有收藏品可以送",!!it)};
     box.querySelector('[data-k="dice"]').onclick=()=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);
       out.innerHTML=`<div class="landdice"><div><span class="av" style="background:${TEAMC[t]}">${AV(t)}</span><b class="ld" id="ld1">?</b></div><span class="vs">VS</span><div><span class="av" style="background:${TEAMC[own]}">${AV(own)}</span><b class="ld" id="ld2">?</b></div></div>`;
@@ -2986,7 +3084,10 @@ function info(title,d,delta,keepTurn){
 function endTurn(){
   const g=G();{const lo=landOfferNow();if(lo)return lo.then(()=>endTurn())}busy=false;if(g.landShare){const L=g.landShare;delete g.landShare;const x=landPay(L.t,L.own,L.toll);logAdd(`${cls().teams[L.t]} 沒有答題，照付營地費 ${x}`)}
   g.turn=(g.turn+1)%NT();
+  if(g.turn===0){g.rounds=(g.rounds||0)+1}
   save();render();
+  if(g.turn===0&&!g.done&&view.stage==="world")whenIdle(worldNews);
+  if(g.turn===0&&!g.done&&view.stage==="mongolia"&&g.rounds%2===0)whenIdle(nadaam);
   if(g.turn===0&&!g.done&&Math.random()<EVENTP)whenIdle(globalEvent);
 }
 function askSure(title,text,okLabel,onOk){
