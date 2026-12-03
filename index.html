@@ -62,7 +62,7 @@ p{margin:0}
 /* game */
 .game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
 @media (max-width:980px){.game{grid-template-columns:1fr}}
-.board{position:relative;width:100%;max-width:min(100%, calc(100vh - 120px));aspect-ratio:1/1;display:grid;grid-template-columns:1.25fr repeat(5,1fr) 1.25fr;grid-template-rows:1.25fr repeat(5,1fr) 1.25fr;gap:4px;justify-self:center}
+.board{position:relative;width:100%;max-width:min(100%, calc(100vh - 120px));aspect-ratio:1/1;display:grid;grid-template-columns:1.3fr repeat(7,1fr) 1.3fr;grid-template-rows:1.3fr repeat(7,1fr) 1.3fr;gap:4px;justify-self:center}
 .cell{background:var(--card);border:2px solid var(--line);border-radius:10px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;position:relative;overflow:hidden;min-width:0}
 .cell .band{position:absolute;inset:0 0 auto 0;height:22%;}
 .cell .nm{font-size:clamp(9px,1.25vw,16px);font-weight:700;line-height:1.15;position:relative;margin-top:14%}
@@ -74,7 +74,7 @@ p{margin:0}
 .cell.hl{box-shadow:0 0 0 4px var(--accent)}
 .tokens{display:flex;gap:2px;position:relative;flex-wrap:wrap;justify-content:center}
 .tok{width:clamp(12px,1.6vw,22px);aspect-ratio:1;border-radius:50%;color:#fff;font-size:clamp(8px,.9vw,12px);font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
-.center{grid-column:2/7;grid-row:2/7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.1vw,16px);padding:8px;text-align:center;min-height:0;overflow:hidden}
+.center{grid-column:2/9;grid-row:2/9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(6px,1.1vw,16px);padding:8px;text-align:center;min-height:0;overflow:hidden}
 .center .title{font-size:clamp(20px,3vw,40px);font-weight:700}
 .turnbox{display:flex;align-items:center;gap:10px;font-size:clamp(14px,1.8vw,24px);font-weight:700}
 .die{width:clamp(56px,6.5vw,96px);height:clamp(56px,6.5vw,96px);flex:none;background:var(--card);border:3px solid var(--ink);border-radius:20%;display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:repeat(3,auto);justify-content:space-between;align-content:space-between;padding:clamp(8px,1.1vw,16px)}
@@ -587,6 +587,11 @@ p{margin:0}
 .raceres{display:flex;flex-direction:column;gap:4px;align-items:center;font-size:clamp(17px,1.9vw,22px);font-weight:800}
 .raceres .good{color:var(--good)}.raceres .bad{color:var(--bad)}
 @media (max-width:640px){.horses{grid-template-columns:repeat(2,1fr)}}
+.board .cell .nm{font-size:clamp(8px,1.05vw,14px)}
+.board .cell .val{font-size:clamp(7px,.85vw,11px)}
+.themed .cell .ic{font-size:clamp(12px,1.6vw,24px)}
+.cell.pubc{background:#EEF2FA}
+.th-world .cell.pubc,.th-mongolia .cell.pubc,.th-taiwan .cell.pubc{background:#EEF2FA}
 /* dopamine accents */
 body{background-color:var(--bg);background-image:radial-gradient(circle at 6% 10%,var(--deco1) 0 140px,transparent 141px),radial-gradient(circle at 96% 30%,var(--deco2) 0 180px,transparent 181px),radial-gradient(circle at 40% 105%,var(--deco3) 0 220px,transparent 221px);background-attachment:fixed}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 4px 0 var(--ink)}
@@ -2000,10 +2005,59 @@ const STAGES=[
  {id:"world",no:"2",n:"世界童軍環遊",s:"飛到 16 個國家，花童軍幣買題目挑戰",ok:true},
  {id:"mongolia",no:"3",n:"蒙古大草原",s:"花童軍幣挑戰急救、草原、大露營題",ok:true}
 ];
+
+// ---------- 公共事業（交通、水電）與稅金格 ----------
+const PUBS={
+ taiwan:{tr:[["🚇","捷運站"],["🚄","高鐵站"],["🚌","公車站"],["⛴️","渡輪碼頭"]],ut:[["🚰","自來水公司"],["⚡","台灣電力公司"]]},
+ world:{tr:[["🚇","倫敦地鐵"],["🚄","日本新幹線"],["🚌","紐約巴士"],["🛳️","郵輪港口"]],ut:[["🚰","自來水廠"],["⚡","電力公司"]]},
+ mongolia:{tr:[["🚂","蒙古鐵路"],["🚌","草原巴士"],["🐴","騎馬驛站"],["⛴️","湖上渡輪"]],ut:[["🚰","草原水井"],["⚡","太陽能電廠"]]}};
+function expandCells(arr,st){const P=PUBS[st],out=[];const tax=[{k:"tax",kind:"inc",n:"所得稅",ic:"💸",d:"付 10% 或 200"},{k:"tax",kind:"lux",n:"奢侈稅",ic:"💎",d:"付 150"}];
+  const Y=[{k:"pub",kind:"ut",n:P.ut[0][1],ic:P.ut[0][0]},tax[0],{k:"pub",kind:"ut",n:P.ut[1][1],ic:P.ut[1][0]},tax[1]];
+  for(let s=0;s<4;s++){const side=arr.slice(s*6,s*6+6);out.push(side[0],side[1],{k:"pub",kind:"tr",n:P.tr[s][1],ic:P.tr[s][0]},side[2],side[3],side[4],Y[s],side[5])}
+  return out}
+function oldPos(i){const s=Math.floor(i/6),o=i%6;return s*8+(o===0?0:o===1?1:o===5?7:o+1)}
+function migrate32(g){if(!g||g.b32)return g;g.pos=(g.pos||[]).map(oldPos);if(g.own){const n={};Object.entries(g.own).forEach(([k,v])=>n[oldPos(+k)]=v);g.own=n}delete g.landOffer;g.b32=1;return g}
+const PUBPRICE={tr:250,ut:200},TRFEE=[0,50,100,200,400],UTFEE=[0,80,200];
+function pubCount(t,kind){return ST.cells.filter((c,j)=>c.k==="pub"&&c.kind===kind&&OWN()[j]&&OWN()[j].t===t).length}
+function pubTotal(kind){return ST.cells.filter(c=>c.k==="pub"&&c.kind===kind).length}
+function pubFee(i){const o=OWN()[i],c=ST.cells[i];if(!o)return 0;const n=pubCount(o.t,c.kind);return (c.kind==="tr"?TRFEE:UTFEE)[n]}
+function pubTable(kind){const F=kind==="tr"?TRFEE:UTFEE;return F.slice(1).map((x,k)=>`擁有 ${k+1} 個：${x}`).join("・")}
+function pubLand(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],kn=cell.kind==="tr"?"交通":"水電",price=PUBPRICE[cell.kind];
+  const end=(txt,good)=>{logAdd(`${c.teams[t]}：${txt}`);save();render()};
+  modal(m=>{m.classList.add("landm");m.append($(`<div class="mtag"><span class="chip" style="background:#5C6B8A;color:#fff">🏛️ 公共事業・${kn}</span><span class="chip">${esc(cell.n)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${AV(t)} ${esc(c.teams[t])}</span></div>`),$(`<div class="landbig">${cell.ic}</div>`));
+    const out=$(`<div class="landout"></div>`);
+    const fin=(txt,good)=>{end(txt,good);m.querySelectorAll(".mact").forEach(x=>x.remove());out.innerHTML=`<p class="result ${good?"good":"bad"}">${esc(txt)}</p><div class="mact" style="justify-content:center"><button class="btn primary">下一隊</button></div>`;const b=out.querySelector("button");b.onclick=()=>{closeModal();res(endTurn())};setTimeout(()=>b.focus(),40)};
+    if(o&&o.t!==t){const fee=pubFee(i),n=pubCount(o.t,cell.kind);
+      m.append($(`<h2 class="ctitle">搭乘 ${esc(c.teams[o.t])} 的${esc(cell.n)}！</h2>`),$(walletBar(t,fee,"付完")),$(`<p class="rwhint">${esc(c.teams[o.t])} 有 <b>${n}/${pubTotal(cell.kind)}</b> 個${kn}事業，定額收費 <b>${fee}</b>（${pubTable(cell.kind)}）</p>`),out);
+      const a=$(`<div class="mact" style="justify-content:center"><button class="btn primary">💰 付 ${fee} 給 ${esc(c.teams[o.t])}</button></div>`);m.append(a);a.querySelector("button").onclick=()=>{landPay(t,o.t,fee);sfx("wrong");fin(`搭乘${cell.n}，付 ${fee} 給 ${c.teams[o.t]}`,false)};setTimeout(()=>a.querySelector("button").focus(),40);return}
+    if(o){m.append($(`<h2 class="ctitle">這是你們的${esc(cell.n)}！</h2>`),$(`<p class="rwhint">你們有 <b>${pubCount(t,cell.kind)}/${pubTotal(cell.kind)}</b> 個${kn}事業，別隊來要付 <b>${pubFee(i)}</b></p>`),out);
+      const a=$(`<div class="mact" style="justify-content:center"><button class="btn primary">下一隊</button></div>`);m.append(a);a.querySelector("button").onclick=()=>{closeModal();res(endTurn())};setTimeout(()=>a.querySelector("button").focus(),40);return}
+    const have=pubCount(t,cell.kind),can=WAL()[t]>=price;
+    m.append($(`<h2 class="ctitle">「${esc(cell.n)}」還沒有人經營！</h2>`),$(walletBar(t,price)),
+      $(`<div class="bankrules"><div><b>買下</b><span>花 <b>${price}</b>，但要先<b>答對一題 O/X</b> 才能買</span></div><div><b>定額收費</b><span>${pubTable(cell.kind)}（同一類收集越多，收越多）</span></div><div><b>你們有</b><span>${kn}事業 <b>${have}/${pubTotal(cell.kind)}</b></span></div><div><b>維護費</b><span>公共事業不用付維護費</span></div></div>`),
+      $(`<div class="moneytip"><b>💡 理財小教室・公共事業</b><p>🏛️ 水、電、交通是大家每天都要用的服務，收入很<b>穩定</b>；擁有越多，形成網路，收入越高。</p></div>`),out);
+    const a=$(`<div class="mact"><button class="btn">不用了</button><button class="btn primary" ${can?"":"disabled"}>${can?`📝 答題買下（${price}）`:"童軍幣不夠"}</button></div>`);m.append(a);
+    a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();res(endTurn())};
+    a.querySelector(".primary").onclick=()=>{a.remove();const L2=OXB[view.stage]||OXB.taiwan,q=L2[Math.floor(Math.random()*L2.length)];
+      out.innerHTML=`<p class="oxq">${esc(q[0])}</p><div class="oxbtns"><button class="oxb o" data-v="1">⭕<small>對</small></button><button class="oxb x" data-v="0">❌<small>錯</small></button></div>`;
+      out.querySelectorAll(".oxb").forEach(b=>b.onclick=()=>{const ok=+b.dataset.v===q[1],ex=q[2]?`（${q[2]}）`:"";
+        if(ok){fine(t,price);OWN()[i]={t,lv:1,pub:1};sfx("bonus");confetti(140);const n=pubCount(t,cell.kind);if(n===pubTotal(cell.kind))toastMsg(`🏛️ ${c.teams[t]} 集滿所有${kn}事業！收費 ${(cell.kind==="tr"?TRFEE:UTFEE)[n]}`);fin(`答對了！花 ${price} 買下${cell.n}（${kn} ${n}/${pubTotal(cell.kind)}）${ex}`,true)}
+        else{sfx("wrong");fin(`答錯了，這次買不了${cell.n}${ex}`,false)}});setTimeout(()=>out.querySelector(".oxb").focus(),40)};
+    setTimeout(()=>a.querySelector(can?".primary":".btn").focus(),40)})})}
+function taxLand(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],W=WAL()[t],pct=Math.max(0,Math.round(W*0.1/10)*10);
+  modal(m=>{m.classList.add("landm");m.append($(`<div class="mtag"><span class="chip" style="background:#5C6B8A;color:#fff">🏛️ 繳稅</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${AV(t)} ${esc(c.teams[t])}</span></div>`),$(`<div class="landbig">${cell.ic}</div>`),$(`<h2 class="ctitle">${esc(cell.n)}</h2>`),$(walletBar(t)));
+    const out=$(`<div class="landout"></div>`);
+    const pay=(x,txt)=>{if(x>0)donate(t,x);logAdd(`${c.teams[t]} ${txt}`);save();render();m.querySelectorAll(".tier,.mact").forEach(e=>e.remove());out.innerHTML=`<p class="result bad">${esc(txt)}</p><div class="mact" style="justify-content:center"><button class="btn primary">下一隊</button></div>`;const b=out.querySelector("button");b.onclick=()=>{closeModal();res(endTurn())};setTimeout(()=>b.focus(),40)};
+    if(cell.kind==="inc"){const box=$(`<div class="tier landopts"><button class="tbtn" data-k="p"><b>📊 繳 10%</b><span class="chipv">−${pct}</span><span class="tmeta">錢越多繳越多</span></button><button class="tbtn" data-k="f"><b>📋 定額</b><span class="chipv">−200</span><span class="tmeta">不管有多少都繳 200</span></button></div>`);
+      m.append(box,$(`<div class="moneytip"><b>💡 理財小教室・稅</b><p>🏛️ 繳的稅會用在<b>公共建設</b>（道路、學校、醫院……），遊戲裡稅金會進營火基金。所得稅是「賺越多、繳越多」；先算算哪一種比較划算！</p></div>`),out);
+      box.querySelector('[data-k="p"]').onclick=()=>pay(pct,`繳所得稅 10%：${pct}（進營火基金）`);box.querySelector('[data-k="f"]').onclick=()=>pay(200,"繳所得稅定額 200（進營火基金）");setTimeout(()=>box.querySelector(pct<=200?'[data-k="p"]':'[data-k="f"]').focus(),40)}
+    else{m.append($(`<p class="rwhint">買了太多奢侈品，要繳 <b>150</b> 奢侈稅！</p>`),$(`<div class="moneytip"><b>💡 理財小教室・需要和想要</b><p>🛍️ 買東西前先分清楚是「需要」還是「想要」。奢侈品要多繳稅，花錢前要想清楚。</p></div>`),out);
+      const a=$(`<div class="mact" style="justify-content:center"><button class="btn primary">💸 繳 150</button></div>`);m.append(a);a.querySelector("button").onclick=()=>pay(150,"繳奢侈稅 150（進營火基金）");setTimeout(()=>a.querySelector("button").focus(),40)}})})}
+
 const STAGEDATA={
- taiwan:{cells:CELLS,qb:QB,aid:AID,chance:CHANCE,fate:FATE,fun:FUN,eyebrow:"Stage 1 · Taiwan",title:"台灣童軍大富翁"},
- world:{paid:true,cells:W_CELLS,qb:W_QB,aid:AID,chance:W_CHANCE,fate:W_FATE,fun:W_FUN,eyebrow:"Stage 2 · World",title:"世界童軍環遊"},
- mongolia:{paid:true,cells:M_CELLS,qb:M_QB.filter(q=>!M_HIDE(q)),aid:AID,chance:M_CHANCE,fate:M_FATE,fun:M_FUN,eyebrow:"Stage 3 · Mongolia",title:"蒙古大草原"}
+ taiwan:{cells:expandCells(CELLS,"taiwan"),qb:QB,aid:AID,chance:CHANCE,fate:FATE,fun:FUN,eyebrow:"Stage 1 · Taiwan",title:"台灣童軍大富翁"},
+ world:{paid:true,cells:expandCells(W_CELLS,"world"),qb:W_QB,aid:AID,chance:W_CHANCE,fate:W_FATE,fun:W_FUN,eyebrow:"Stage 2 · World",title:"世界童軍環遊"},
+ mongolia:{paid:true,cells:expandCells(M_CELLS,"mongolia"),qb:M_QB.filter(q=>!M_HIDE(q)),aid:AID,chance:M_CHANCE,fate:M_FATE,fun:M_FUN,eyebrow:"Stage 3 · Mongolia",title:"蒙古大草原"}
 };
 let ST=STAGEDATA.taiwan;
 
@@ -2056,8 +2110,8 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const NT=()=>cls().teams.length;
 const zeros=n=>Array.from({length:n},()=>0);
 // keep every per-team array as long as the class's team list (teams can be added later)
-function fitGame(g,n){if(!g)return g;["lap","pos","earn","lost","streak"].forEach(k=>{g[k]=g[k]||[];while(g[k].length<n)g[k].push(0);if(g[k].length>n)g[k].length=n});if(g.turn>=n)g.turn=0;return g}
-function newGame(){const n=NT();return{lap:zeros(n),turn:0,pos:zeros(n),earn:zeros(n),lost:zeros(n),streak:zeros(n),pot:0,usedQ:[],usedA:[],used:{},log:[],done:false,die:1}}
+function fitGame(g,n){if(!g)return g;migrate32(g);["lap","pos","earn","lost","streak"].forEach(k=>{g[k]=g[k]||[];while(g[k].length<n)g[k].push(0);if(g[k].length>n)g[k].length=n});if(g.turn>=n)g.turn=0;return g}
+function newGame(){const n=NT();return{b32:1,lap:zeros(n),turn:0,pos:zeros(n),earn:zeros(n),lost:zeros(n),streak:zeros(n),pot:0,usedQ:[],usedA:[],used:{},log:[],done:false,die:1}}
 // one wallet per team, carried across every stage
 const LOANAMT=600,LOANOWE=600,LOANMAX=2400,REPAY=300,RATE=0.2,LOANCAP=3000,REORG_CASH=300,COMEBACK_N=3,REORG_MAX=2,REORG_PEN=200;
 const REORG_TERMS=[{pct:.5,cut:"砍一半",cash:300,cb:3},{pct:.25,cut:"砍四分之一",cash:150,cb:1}];
@@ -2665,7 +2719,7 @@ function renderHome(app){
   grid.append(addc);
   app.append(grid);
 }
-function cellPos(i){if(i<=6)return[1,i+1];if(i<=12)return[i-5,7];if(i<=18)return[7,7-(i-12)];return[7-(i-18),1]}
+function cellPos(i){if(i<=8)return[1,i+1];if(i<=16)return[i-7,9];if(i<=24)return[9,9-(i-16)];return[9-(i-24),1]}
 function renderGame(app){
   const c=cls(),g=G();if(!g){view.screen="home";return render()}
   const top=$(`<div class="top"><button class="btn small" id="home">← 回首頁</button><div><p class="eyebrow">${ST.eyebrow}</p><h1>${esc(c.name)}・${ST.title}</h1></div><div class="spacer"></div><p class="status" id="status"></p><button class="btn small" id="bankbtn">🏦 童軍銀行</button><button class="btn small" id="ioubtn">📜 借據</button>${view.stage==="mongolia"?`<button class="btn small" id="racebtn">🏇 賽馬</button>`:""}<button class="btn small" id="snd">${SND.on?"🔊 音效":"🔇 靜音"}</button><button class="btn small" id="undo" ${undo?"":"disabled"}>復原上一步</button>${g.done?`<button class="btn small" id="reopen">繼續這一站</button>`:`<button class="btn small" id="end">結束遊戲</button>`}</div>`);
@@ -2685,11 +2739,13 @@ function renderGame(app){
     let inner="";
     const icv=cellIcon(cell),ic=icv?`<span class="ic">${icv}</span>`:"";
     if(cell.k==="p")inner=`<span class="band" style="background:${CATS[cell.cat].c}"></span>${landBadge(i)}${ic}<span class="nm">${cell.n}</span><span class="val">${OWN()[i]?`${LV(OWN()[i].lv).ic} ${TERM().fee} ${landTollEff(i)}${landMult(i)>1?` ×${landMult(i)}`:""}`:CATS[cell.cat].n.split("・").pop()}</span>`;
+    else if(cell.k==="pub")inner=`<span class="band" style="background:#5C6B8A"></span><span class="ic">${cell.ic}</span><span class="nm">${cell.n}</span><span class="val">${OWN()[i]?`收 ${pubFee(i)}`:`${cell.kind==="tr"?"交通":"水電"} ${PUBPRICE[cell.kind]}`}</span>`;
+    else if(cell.k==="tax")inner=`<span class="band" style="background:#8C8C8C"></span><span class="ic">${cell.ic}</span><span class="nm">${cell.n}</span><span class="val">${cell.d}</span>`;
     else if(cell.k==="chance"||cell.k==="fate")inner=`<span class="band" style="background:${cell.k==="chance"?"var(--c-scout)":"var(--c-aid)"}"></span>${ic}<span class="nm">${cell.n}</span><span class="val">${cell.k==="chance"?"Chance":"Fate"}</span>`;
     else inner=`${ic}<span class="nm">${cell.n}</span><span class="val">${cell.k==="fire"?`基金 ${g.pot||0}`:cell.d}</span>`;
     const here=g.pos.map((p,t)=>p===i?t:-1).filter(t=>t>=0);
     const toks=here.length?`<span class="tokens">${here.map(t=>`<span class="tok av${t===hopT?" hop":""}" style="background:${TEAMC[t]}" title="${esc(c.teams[t])}">${AV(t)}</span>`).join("")}</span>`:"";
-    board.append($(`<div class="cell ${corner?"corner":""} ${cell.k==="lost"?"lostc":""}${cell.k==="aid"?" aidc":""} ${here.includes(g.turn)&&!g.done?"hl":""}${OWN()[i]?" owned":""}" style="grid-row:${r};grid-column:${col}${OWN()[i]?`;--oc:${TEAMC[OWN()[i].t]}`:""}">${inner}${toks}</div>`));
+    board.append($(`<div class="cell ${corner?"corner":""} ${cell.k==="lost"?"lostc":""}${cell.k==="aid"?" aidc":""} ${here.includes(g.turn)&&!g.done?"hl":""}${OWN()[i]?" owned":""}${cell.k==="pub"?" pubc":""}" style="grid-row:${r};grid-column:${col}${OWN()[i]?`;--oc:${TEAMC[OWN()[i].t]}`:""}">${cell.k==="pub"&&OWN()[i]?`<span class="land" style="background:${TEAMC[OWN()[i].t]}">${AV(OWN()[i].t)}</span>`:""}${inner}${toks}</div>`));
   });
   board.append($(`<div class="center">${SCENES[view.stage]?SCENES[view.stage]():""}<p class="round">不限圈數・想停就按「結束遊戲」</p><p class="stagetip">${STAGETIP[view.stage]||""}</p>${view.stage==="world"?fxBar():""}<p class="pot">營火基金 <b>${g.pot||0}</b> 童軍幣</p><p class="title">輪到</p><div class="turnbox"><span class="tok av turnav" style="background:${TEAMC[g.turn]}">${AV(g.turn)}</span>${esc(c.teams[g.turn])}</div><div class="dice"><div class="die" id="die" aria-label="骰子 ${g.die} 點"></div>${view.stage==="world"?`<div class="die" id="die2" ${g.die2?"":"hidden"}></div>`:""}</div><div class="rollrow"><button class="btn primary roll" id="roll" ${g.done?"disabled":""}>${view.stage==="world"?"🚶 陸路・1 骰":"擲骰子"}</button>${view.stage==="world"?`<button class="btn roll" id="fly" ${g.done||(!TICKET()[g.turn]&&WAL()[g.turn]<FLY)?"disabled":""}>✈️ 飛機・2 骰（${TICKET()[g.turn]?"免費":`−${FLY}`}）</button>`:""}</div><p class="lastlog">${esc(g.log[0]||"按「擲骰子」開始！")}</p></div>`));
   wrap.append(board);
@@ -2742,7 +2798,7 @@ function passGo(t){const g=G();
 async function moveBy(t,n){
   const g=G();hopT=t;const step=n>0?1:-1;
   for(let i=0;i<Math.abs(n);i++){
-    g.pos[t]=(g.pos[t]+step+24)%24;
+    g.pos[t]=(g.pos[t]+step+ST.cells.length)%ST.cells.length;
     if(step>0&&g.pos[t]===0){
       passGo(t);
     }
@@ -2817,8 +2873,8 @@ function OWN(){const g=G();g.own=g.own||{};return g.own}
 function landPrice(i){const n=ST.cells.length;return 200+Math.min(3,Math.floor(i/(n/4)))*50}
 const UPR={1:0.6,2:1.1};const MAINT=[0,20,50,100];
 function upCost(i,lv){lv=lv||(OWN()[i]?OWN()[i].lv:1);return Math.round(landPrice(i)*(UPR[lv]||0)/10)*10}
-function maintOf(t){return landsOf(t).reduce((a,[,o])=>a+MAINT[o.lv],0)}
-function landRepair(t,title){return new Promise(res=>{const c=cls(),L=landsOf(t);const [i,o]=L[Math.floor(Math.random()*L.length)],cell=ST.cells[i],TW=view.stage==="taiwan",T=TERM(),cost=Math.round(landPrice(i)*0.25*o.lv/10)*10,st=stallOf(i);sfx("hint");
+function maintOf(t){return landsOf(t).reduce((a,[,o])=>a+(o.pub?0:MAINT[o.lv]),0)}
+function landRepair(t,title){return new Promise(res=>{const c=cls(),L=landsOf(t).filter(([,o])=>!o.pub);const [i,o]=L[Math.floor(Math.random()*L.length)],cell=ST.cells[i],TW=view.stage==="taiwan",T=TERM(),cost=Math.round(landPrice(i)*0.25*o.lv/10)*10,st=stallOf(i);sfx("hint");
   modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`🔧 ${TW?"店面整修":"營地整修"}`,"#8C5A2B"),$(`<div class="landbig">🔧${st?st[0]:LV(o.lv).ic}</div>`),
     $(`<h2 class="ctitle">${TW?`${st?st[1]:"攤位"}的店面老舊了，要整修嗎？`:`「${esc(cell.n)}」的${LV(o.lv).n}壞了，要整修嗎？`}</h2>`),$(walletBar(t,cost,"整修完")),
     $(`<div class="tier landopts"><button class="tbtn" data-k="fix"><b>🔧 花錢整修</b><span class="chipv">−${cost}</span><span class="tmeta">${TW?"煥然一新，人氣 +1":"保持現在的等級"}</span></button><button class="tbtn" data-k="skip"><b>🚫 不修了</b><span class="chipv">${o.lv>1?"降一級":"荒廢收回"}</span><span class="tmeta">${o.lv>1?`${LV(o.lv).n} → ${LV(o.lv-1).n}，${T.fee}變少`:`只有${LV(1).n}，不修就沒人要來，${T.land}會被收回`}</span></button></div>`),
@@ -2830,10 +2886,10 @@ function landRepair(t,title){return new Promise(res=>{const c=cls(),L=landsOf(t)
     setTimeout(()=>m.querySelector(".tbtn").focus(),40)})})}
 function landToll(i,lv){return Math.round(landPrice(i)*[0,.3,.6,1][lv]/10)*10}
 function walletBar(t,cost,label){const w=WAL()[t],r=w-(cost||0);return `<div class="wbar"><span class="wnow">💰 現在有 <b>${w}</b> 童軍幣</span>${cost?`<span class="warr">→</span><span class="wafter">${label||"買完"}剩 <b class="${r<0?"neg":r<300?"low":""}">${r}</b></span>`:""}</div>`}
-function landKey(i){return CATS[ST.cells[i].cat].c}
+function landKey(i){const c=ST.cells[i];return c.k==="pub"?"pub-"+c.kind:CATS[c.cat].c}
 function landGroup(i){const k=landKey(i);return ST.cells.map((c,j)=>c.k==="p"&&CATS[c.cat].c===k?j:-1).filter(j=>j>=0)}
 function landGroupOwned(t,i){return landGroup(i).filter(j=>OWN()[j]&&OWN()[j].t===t).length}
-function landMult(i){const o=OWN()[i];if(!o)return 1;const n=landGroup(i).length,k=landGroupOwned(o.t,i);return n>=2&&k===n?2:n>=3&&k>=2?1.5:1}
+function landMult(i){const o=OWN()[i];if(!o||ST.cells[i].k!=="p")return 1;const n=landGroup(i).length,k=landGroupOwned(o.t,i);return n>=2&&k===n?2:n>=3&&k>=2?1.5:1}
 function landTollEff(i){const o=OWN()[i];return o?Math.round(landToll(i,o.lv)*Math.min(3,landMult(i)*landHot(i))*fxRate(i)/10)*10:0}
 function landSetsDone(t){const seen=new Set();let n=0;landsOf(t).forEach(([i])=>{const k=landKey(i);if(seen.has(k))return;seen.add(k);if(landMult(i)===2)n++});return n}
 const WCONT={"var(--c-eng)":"歐洲","var(--c-scout)":"非洲","var(--c-culture)":"亞洲","var(--c-aid)":"大洋洲","var(--c-nature)":"美洲"};
@@ -2843,10 +2899,10 @@ function landColorSummary(t,cur){const seen=new Set(),rows=[];ST.cells.forEach((
     rows.push(`<div class="csrow${g.includes(cur)?" cur":""}"><span class="csw" style="background:${k}"></span><span class="csl">${esc(landGroupLabel(j))}</span><span class="csn">${g.map(x=>{const o=OWN()[x];return `<span class="csc${x===cur?" me":""}" title="${esc(ST.cells[x].n)}" ${o?`style="background:${TEAMC[o.t]}"`:""}>${o?AV(o.t):x===cur?"？":""}</span>`}).join("")}</span><b class="csk">${mine}/${g.length}</b>${g.length<2?`<span class="tmeta">只有 1 塊・沒有同色加乘</span>`:""}${g.includes(cur)?`<span class="csnow">← 這一色</span>`:""}</div>`)});
   return rows.length?`<div class="colorsum"><p class="score-t">🎨 你們的同色營地（格子顯示是誰的）</p>${rows.join("")}</div>`:""}
 function landGroupNames(i){return landGroup(i).map(j=>ST.cells[j].n).join("、")}
-function landSpent(i,lv){let v=landPrice(i);for(let k=1;k<lv;k++)v+=upCost(i,k);return v}
+function landSpent(i,lv){if(ST.cells[i].k==="pub")return PUBPRICE[ST.cells[i].kind];let v=landPrice(i);for(let k=1;k<lv;k++)v+=upCost(i,k);return v}
 function landsOf(t){return Object.entries(OWN()).filter(([i,o])=>o.t===t).map(([i,o])=>[+i,o])}
 function landValue(t){return Math.round(landsOf(t).reduce((a,[i,o])=>a+landSpent(i,o.lv)*(landMult(i)===2?1:.5),0)/10)*10}
-function landMeta(t){const L=landsOf(t),d=landSetsDone(t),TW=view.stage==="taiwan";return L.length?`・${TW?`🏮 ${L.length} 個攤位`:`⛺ ${L.length} 塊營地`}${TW&&L.some(([,o])=>(o.hot||0)>=3)?"・🔥 有排隊名店":""}${d?`・🎨 ${d} 組同色到齊`:""}・🔧 維護 ${maintOf(t)}/圈`:""}
+function landMeta(t){const L=landsOf(t).filter(([,o])=>!o.pub),P=landsOf(t).length-landsOf(t).filter(([,o])=>!o.pub).length,d=landSetsDone(t),TW=view.stage==="taiwan";return (L.length?`・${TW?`🏮 ${L.length} 個攤位`:`⛺ ${L.length} 塊營地`}${TW&&L.some(([,o])=>(o.hot||0)>=3)?"・🔥 有排隊名店":""}${d?`・🎨 ${d} 組同色到齊`:""}・🔧 維護 ${maintOf(t)}/圈`:"")+(P?`・🏛️ 公共事業 ${P}`:"")}
 function landBadge(i){const o=OWN()[i];const mu=o?landMult(i):1;return o?`<span class="land lv${o.lv}${mu===2?" set":mu>1?" half":""}" style="background:${TEAMC[o.t]}" title="${esc(cls().teams[o.t])}・${LV(o.lv).n}">${stallOf(i)?stallOf(i)[0]:LV(o.lv).ic}${view.stage==="taiwan"&&(o.hot||0)>=3?"🔥":""}</span>`:""}
 function landHead(t,cell,chipTxt,chipCol){const c=cls(),ci=ST.cells.indexOf(cell);return $(`<div class="mtag"><span class="chip" style="background:${chipCol};color:#fff">${chipTxt}</span><span class="chip cellchip"><i class="csw" style="background:${CATS[cell.cat].c}"></i>${esc(cell.n)}・${esc(landGroupLabel(ci))}色</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${AV(t)} ${esc(c.teams[t])}</span></div>`)}
 function landFlow(t){const g=G(),i=g.pos[t],o=OWN()[i];if(!o||o.t===t)return Promise.resolve();return landVisit(t,i)}
@@ -2889,10 +2945,10 @@ function landVisit(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],
   modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`${st?st[0]:L.ic} ${esc(c.teams[own])} 的${T.land}`,TEAMC[own]),$(`<div class="landbig"><span class="av big" style="background:${TEAMC[own]}">${AV(own)}</span>${st?st[0]:L.ic}</div>`),
     $(`<h2 class="ctitle">走進 ${esc(c.teams[own])} 的${TW&&st?`${st[1]}（${L.n}）`:L.n}！</h2>`),TW?$(`<p class="hotline">${hotTxt(i)}</p>`):"",$(walletBar(t,toll,TW?"光顧消費":"直接付營地費")),$(`<p class="rwhint">${T.fee} <b>${toll}</b>${mu>1?`（🎨 同色 ×${mu}）`:""}${landHot(i)>1?`（🔥 人氣 ×${landHot(i)}）`:""}${fr!==1?`（💱 匯率 ×${fr}）`:""}，選一種方式：</p>`));
     const box=$(`<div class="tier landopts"><button class="tbtn" data-k="pay"><b>${TW?"🛍️ 光顧消費":"💰 付營地費"}</b><span class="chipv">−${toll}</span><span class="tmeta">${TW?"付給攤主，攤位人氣 +1":"直接付給營主"}</span></button>
-      <button class="tbtn" data-k="share"><b>📝 答題分紅</b><span class="chipv">答對分一半</span><span class="tmeta">這一格的題目答對，獎金一半給營主・答錯付 2 倍營地費（${toll*2}）</span></button>
+      <button class="tbtn" data-k="share" ${ST.paid&&WAL()[t]<PAID.h.cost?"disabled":""}><b>📝 答題分紅</b><span class="chipv">只能挑戰困難題</span><span class="tmeta">${ST.paid&&WAL()[t]<PAID.h.cost?`困難題要付 ${PAID.h.cost}，錢不夠`:`答對獎金一半給${TERM().owner}・答錯付 2 倍（${toll*2}）`}</span></button>
       <button class="tbtn" data-k="dice"><b>🎲 跟營主比骰子</b><span class="chipv">比大小</span><span class="tmeta">贏了免費・平手付一半・輸了付 1.5 倍</span></button>
       <button class="tbtn" data-k="gift" ${hasItem?"":"disabled"}><b>🎁 送營主禮物</b><span class="chipv">${itemName}</span><span class="tmeta">${hasItem?"用收藏品抵營地費":"你們沒有收藏品可以送"}</span></button></div>`);
-    m.append(box,$(`<div class="moneytip"><b>💡 理財小教室・期望值</b><p>🎲 比骰子：贏 15/36（約 42%）免費、平手 6/36（約 17%）付一半、輸 15/36（約 42%）付 1.5 倍 → <b>平均大約付 ${Math.round(toll*25.5/36)}</b>，比直接付 ${toll} 少，但可能一次付 ${Math.round(toll*1.5/10)*10}。這就是<b>風險和報酬</b>：平均比較划算，不代表這一次一定划算。</p><p>📝 答題分紅：有把握答對就划算；沒把握的話，答錯要付 ${toll*2}。</p></div>`));const out=$(`<div class="landout"></div>`);m.append(out);
+    m.append(box,$(`<div class="moneytip"><b>💡 理財小教室・期望值</b><p>🎲 比骰子：贏 15/36（約 42%）免費、平手 6/36（約 17%）付一半、輸 15/36（約 42%）付 1.5 倍 → <b>平均大約付 ${Math.round(toll*25.5/36)}</b>，比直接付 ${toll} 少，但可能一次付 ${Math.round(toll*1.5/10)*10}。這就是<b>風險和報酬</b>：平均比較划算，不代表這一次一定划算。</p><p>📝 答題分紅：一定要挑戰<b>困難題</b>。有把握答對就划算；沒把握的話，答錯要付 ${toll*2}。</p></div>`));const out=$(`<div class="landout"></div>`);m.append(out);
     const done=(txt,good)=>{box.querySelectorAll("button").forEach(b=>b.disabled=true);const mt=m.querySelector(".moneytip");if(mt)mt.remove();logAdd(`${c.teams[t]} 在 ${c.teams[own]} 的營地：${txt}`);save();render();
       out.innerHTML=`<p class="result ${good?"good":"bad"}">${esc(txt)}</p><div class="mact"><button class="btn primary">繼續答題</button></div>`;const b=out.querySelector("button");b.onclick=()=>{closeModal();res()};setTimeout(()=>b.focus(),40)};
     box.querySelector('[data-k="pay"]').onclick=()=>{landPay(t,own,toll);sfx("wrong");if(TW){o.hot=(o.hot||0)+1;if(o.hot===3){toastMsg(`🔥 ${c.teams[own]} 的${st?st[1]:"攤位"}變成排隊名店！`);confetti(200)}}done(TW?`光顧消費 ${toll}，${st?st[1]:"攤位"}人氣 +1（${hotTxt(i)}）`:`付了營地費 ${toll} 給 ${c.teams[own]}`,false)};
@@ -2911,6 +2967,8 @@ async function land(t,depth=0){
   if(depth===0&&g.pos[t]!==0){const here=g.pos.map((p,i)=>p===g.pos[t]&&i!==t?i:-1).filter(i=>i>=0);
     if(here.length){const names=here.map(o=>c.teams[o]).join("、");logAdd(`🤝 ${c.teams[t]} 遇到 ${names}，互相交流童軍技能`);setStatus(`🤝 ${c.teams[t]} 遇到 ${names}，互相交流！`)}}
   if(cell.k==="p"){await landFlow(t);return chooseTier(t,cell.cat)}
+  if(cell.k==="pub")return pubLand(t,g.pos[t]);
+  if(cell.k==="tax")return taxLand(t,g.pos[t]);
   if(cell.k==="aid")return askAid(t);
   if(cell.k==="go"){if(view.stage==="world"){TICKET()[t]=1;logAdd(`${c.teams[t]} 在${cell.n}拿到免費機票 🎫`);return info(`${cell.n}・轉機優惠`,"經過起點已經 +100，再送你一張免費機票 🎫：下次可以免費搭飛機擲兩顆骰子！",0)}return info("回到起點","經過起點已經 +100 了！",0)}
   if(cell.k==="fire"){
@@ -2921,7 +2979,7 @@ async function land(t,depth=0){
   }
   if(cell.k==="lost"){g.lost[t]=1;logAdd(`${c.teams[t]} ${cell.n}，下回合要停一次`);return info(cell.n,`下一次輪到 ${c.teams[t]} 時要停一回合；也可以付 100 童軍幣馬上脫困。`,0)}
   if(cell.k==="chance"||cell.k==="fate"){
-    const deck=(cell.k==="chance"?ST.chance:ST.fate).filter(x=>x.t==="pts").concat([1,2,3,4,5,6].map(()=>({t:"wit"}))).concat(cell.k==="fate"?[{t:"half"}]:[]).concat(GIFTCARDS[cell.k]||[]).concat((NEGCARDS[view.stage]||{})[cell.k]||[]).concat([{t:"ox"},{t:"ox"},{t:"ox"}]).concat([{t:"wheel"},{t:"wheel"},{t:"wheel"}]).concat(landsOf(t).length?[{t:"repair"},{t:"repair"}]:[]).concat(view.stage==="mongolia"?(cell.k==="fate"?[{t:"dzud"},{t:"dzud"},{t:"wolf"}]:[{t:"grass"},{t:"grass"}]):[]);
+    const deck=(cell.k==="chance"?ST.chance:ST.fate).filter(x=>x.t==="pts").concat([1,2,3,4,5,6].map(()=>({t:"wit"}))).concat(cell.k==="fate"?[{t:"half"}]:[]).concat(GIFTCARDS[cell.k]||[]).concat((NEGCARDS[view.stage]||{})[cell.k]||[]).concat([{t:"ox"},{t:"ox"},{t:"ox"}]).concat([{t:"wheel"},{t:"wheel"},{t:"wheel"}]).concat(landsOf(t).some(([,o])=>!o.pub)?[{t:"repair"},{t:"repair"}]:[]).concat(view.stage==="mongolia"?(cell.k==="fate"?[{t:"dzud"},{t:"dzud"},{t:"wolf"}]:[{t:"grass"},{t:"grass"}]):[]);
     await flipCard(cell.k);
     const card=drawCard(cell.k,deck);const title=cell.k==="chance"?"機會 Chance":"命運 Fate";
     if(card.t==="repair")return landsOf(t).length?landRepair(t,title):info(title,"你們還沒有營地，不用整修！",0);
@@ -2978,8 +3036,8 @@ function chooseTier(t,cat){
         m.append($(`<p class="mq">要花多少童軍幣挑戰？選了就不能換！</p>`),$(`<p class="ex">先付報名費。答對加獎金；答錯除了報名費拿不回來，還要再扣錢！</p>`),$(walletBar(t)));
         const row=$(`<div class="tier"></div>`);
         Object.entries(PAID).forEach(([k,v])=>{
-          const poor=WAL()[t]<v.cost;
-          const b=$(`<button class="tbtn" data-t="${k}" ${left[k]&&!poor?"":"disabled"}><b>${v.n}</b><span>付 ${v.cost}</span><span class="chipv">答對 +${v.win}</span><span>答錯 −${v.lose}</span><span class="tmeta">${poor?"童軍幣不夠":`付完剩 ${WAL()[t]-v.cost}・題庫剩 ${left[k]} 題`}</span></button>`);
+          const poor=WAL()[t]<v.cost,lsOnly=G().landShare&&G().landShare.t===t&&k!=="h";
+          const b=$(`<button class="tbtn" data-t="${k}" ${left[k]&&!poor&&!lsOnly?"":"disabled"}><b>${v.n}</b><span>付 ${v.cost}</span><span class="chipv">答對 +${v.win}</span><span>答錯 −${v.lose}</span><span class="tmeta">${lsOnly?"答題分紅只能選困難":poor?"童軍幣不夠":`付完剩 ${WAL()[t]-v.cost}・題庫剩 ${left[k]} 題`}</span></button>`);
           b.onclick=()=>{closeModal();add(t,-v.cost);const q=pickQ(k,cat,cellName);logAdd(`${c.teams[t]} 付 ${v.cost} 挑戰「${v.n}」`);save();res(askQuestion(t,q,v.win,v.lose,`${v.n}・${CATS[q[0]].n}`,v.cost,30,{tier:k,cat,cell:cellName}))};
           row.append(b);
         });
@@ -3002,7 +3060,8 @@ function chooseTier(t,cat){
       m.append($(`<p class="mq">選一個籌碼，選了就不能換！</p>`));
       const row=$(`<div class="tier"></div>`);
       Object.entries(TIERS).forEach(([k,v])=>{
-        const b=$(`<button class="tbtn" data-t="${k}" ${left[k]?"":"disabled"}><b>${v.n}</b><span class="chipv">+${v.win}</span><span>答錯 −${v.lose}</span><span class="tmeta">剩 ${left[k]} 題</span></button>`);
+        const lsOnly=G().landShare&&G().landShare.t===t&&k!=="h";
+        const b=$(`<button class="tbtn" data-t="${k}" ${left[k]&&!lsOnly?"":"disabled"}><b>${v.n}</b><span class="chipv">+${v.win}</span><span>答錯 −${v.lose}</span><span class="tmeta">${lsOnly?"答題分紅只能選困難":`剩 ${left[k]} 題`}</span></button>`);
         b.onclick=()=>{closeModal();const q=pickQ(k,cat,cellName);logAdd(`${c.teams[t]} 選了「${v.n}」`);res(askQuestion(t,q,v.win,v.lose,`${v.n}・${CATS[q[0]].n}`,0,30,{tier:k,cat,cell:cellName}))};
         row.append(b);
       });
