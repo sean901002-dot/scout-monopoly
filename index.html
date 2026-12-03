@@ -527,6 +527,10 @@ p{margin:0}
 .tier.landopts{grid-template-columns:repeat(2,1fr);width:100%}
 .landout{width:100%;display:flex;flex-direction:column;gap:12px;align-items:center}
 .landout:empty{display:none}
+.wbar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;background:#FFF8D6;border:2px solid #FFD76B;border-radius:999px;padding:8px 20px;font-size:clamp(17px,1.9vw,22px);font-weight:700;align-self:center}
+.wbar b{font-size:1.2em;font-variant-numeric:tabular-nums}
+.wbar .warr{color:var(--soft)}
+.wbar b.low{color:#E07A00}.wbar b.neg{color:var(--bad)}
 .moneytip{width:100%;text-align:left;background:#F0FFF6;border:2px dashed #21C17A;border-radius:16px;padding:10px 16px;font-size:clamp(14px,1.5vw,17px);line-height:1.55}
 .moneytip>b{color:#13A564}
 .moneytip p{margin:4px 0}
@@ -2330,7 +2334,7 @@ function sellNet(cost){return HERDV-cost}
 function sellAnimal(t,k,cost,toPot){const h=HERD()[t];h[k]--;add(t,HERDV);if(toPot)donate(t,cost);else fine(t,cost);const n=HERDV-cost;return `賣掉一頭${k}（市價 ${HERDV}），付掉 ${cost}，${n>0?`還剩 +${n}`:n===0?"剛好抵掉":`還要再補 ${-n}`}`}
 function sellLabel(k,cost){const n=sellNet(cost);return `${AE[k]} 賣${k}・${n>=0?`+${n}`:`−${-n}`}`}
 function payOrSell(t,title,d,cost,kinds,toPot){return new Promise(res=>{const c=cls(),opts=sellOpts(t,kinds),h=HERD()[t];sfx("wrong");
-  modal(m=>{m.append($(`<div class="mtag"><span class="chip" style="background:var(--bad);color:#fff">${esc(title)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])}</span></div>`),$(`<h2 class="disname">💸 要付 ${cost}</h2>`),$(`<p class="mq">${esc(d)}</p>`),
+  modal(m=>{m.append($(`<div class="mtag"><span class="chip" style="background:var(--bad);color:#fff">${esc(title)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])}</span></div>`),$(`<h2 class="disname">💸 要付 ${cost}</h2>`),$(`<p class="mq">${esc(d)}</p>`),$(walletBar(t,cost,"花錢消災後")),
       $(`<p class="ex">可以直接花錢，或賣掉一頭牲畜（市價 ${HERDV}）來付。可以賣的牲畜：${(kinds||[]).map(k=>AE[k]+k).join("、")||"任何牲畜"}</p>`));
     const box=$(`<div class="tier"><button class="tbtn" data-k="pay"><b>💸 花錢消災</b><span class="chipv">−${cost}</span><span class="tmeta">${WAL()[t]<cost?"錢不夠，會變負數":"保住牲畜"}</span></button>${opts.length?opts.map(k=>`<button class="tbtn sellb" data-sell="${k}"><b>${AE[k]} 賣一頭${k}</b><span class="chipv">${sellNet(cost)>=0?"+":"−"}${Math.abs(sellNet(cost))}</span><span class="tmeta">市價 ${HERDV} 付掉 ${cost}・還有 ${h[k]} 頭</span></button>`).join(""):`<button class="tbtn" disabled><b>🐎 賣牲畜</b><span class="chipv">沒有可賣的</span><span class="tmeta">要有${(kinds||[]).join("或")}才能賣</span></button>`}</div>`);
     m.append(box);
@@ -2347,6 +2351,7 @@ function disaster(t,title){return new Promise(res=>{
   modal(m=>{m.append($(`<div class="mtag"><span class="chip" style="background:var(--bad);color:#fff">${esc(title)}・災害</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])}</span></div>`),$(`<h2 class="disname">${esc(name)}</h2>`),$(`<p class="mq">${esc(d)}要怎麼應變？</p>`));
     const opts=$(`<div class="tier"><button class="tbtn" data-k="pay"><b>💸 花錢消災</b><span class="chipv">−${cost}</span><span class="tmeta">馬上解決</span></button><button class="tbtn" data-k="wait"><b>⏸️ 原地避難</b><span class="chipv">停一回合</span><span class="tmeta">不花錢，但下次不能走</span></button><button class="tbtn" data-k="gamble"><b>🎲 硬闖</b><span class="chipv">擲骰子</span><span class="tmeta">4–6 平安無事・1–3 損失 ${cost*2}</span></button></div>`);
     if(view.stage==="mongolia"){const ks=DIS_SELL[name]||[],so=sellOpts(t,ks);opts.insertAdjacentHTML("beforeend",so.length?so.map(k=>`<button class="tbtn sellb" data-sell="${k}"><b>${AE[k]} 賣一頭${k}</b><span class="chipv">${sellNet(cost)>=0?"+":"−"}${Math.abs(sellNet(cost))}</span><span class="tmeta">市價 ${HERDV} 付掉 ${cost}</span></button>`).join(""):`<button class="tbtn" disabled><b>🐎 賣牲畜</b><span class="chipv">沒有可賣的</span><span class="tmeta">要有${ks.join("或")}</span></button>`)}
+    m.append($(walletBar(t,cost,"花錢消災後")));
     m.append(opts);
     const fin=(txt,good)=>{logAdd(`${c.teams[t]} 遇到${name}：${txt}`);save();render();opts.querySelectorAll("button").forEach(b=>b.disabled=true);m.append($(`<p class="result ${good?"good":"bad"}">${esc(txt)}</p>`));const a=$(`<div class="mact"><button class="btn primary">下一隊</button></div>`);a.querySelector("button").onclick=()=>{closeModal();res(endTurn())};m.append(a);a.querySelector("button").focus()};
     opts.querySelector('[data-k="pay"]').onclick=()=>{fine(t,cost);sfx("hint");fin(`花 ${cost} 消災，平安度過。`,true)};
@@ -2702,6 +2707,7 @@ function OWN(){const g=G();g.own=g.own||{};return g.own}
 function landPrice(i){const n=ST.cells.length;return 200+Math.min(3,Math.floor(i/(n/4)))*50}
 function upCost(i){return Math.round(landPrice(i)*0.6/10)*10}
 function landToll(i,lv){return Math.round(landPrice(i)*[0,.3,.6,1][lv]/10)*10}
+function walletBar(t,cost,label){const w=WAL()[t],r=w-(cost||0);return `<div class="wbar"><span class="wnow">💰 現在有 <b>${w}</b> 童軍幣</span>${cost?`<span class="warr">→</span><span class="wafter">${label||"買完"}剩 <b class="${r<0?"neg":r<300?"low":""}">${r}</b></span>`:""}</div>`}
 function landKey(i){return CATS[ST.cells[i].cat].c}
 function landGroup(i){const k=landKey(i);return ST.cells.map((c,j)=>c.k==="p"&&CATS[c.cat].c===k?j:-1).filter(j=>j>=0)}
 function landGroupOwned(t,i){return landGroup(i).filter(j=>OWN()[j]&&OWN()[j].t===t).length}
@@ -2722,7 +2728,7 @@ function landOfferNow(){const g=G(),L=g.landOffer;if(!L)return null;delete g.lan
   if(!o)return W[L.t]>=landPrice(L.i)?landBuy(L.t,L.i):null;
   if(o.t===L.t&&o.lv<3&&W[L.t]>=upCost(L.i))return landUp(L.t,L.i);return null}
 function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=landPrice(i);
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」紮營嗎？</h2>`),
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」紮營嗎？</h2>`),$(walletBar(t,p)),
     $(`<div class="bankrules"><div><b>買地</b><span>花 <b>${p}</b> 童軍幣買下這塊營地</span></div><div><b>收營地費</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（🛖 ${landToll(i,2)}・🏕️ ${landToll(i,3)}）</span></div><div><b>結算</b><span>營地價值的一半算進總分（同色集滿算全額）</span></div>${landGroup(i).length>=2?`<div><b>🎨 同色</b><span>這一色共 <b>${landGroup(i).length}</b> 塊（${esc(landGroupNames(i))}），你們已經有 <b>${landGroupOwned(t,i)}</b> 塊。${landGroup(i).length>=3?"有 2 塊營地費 ×1.5、":""}集滿營地費 <b>×2</b></span></div>`:""}</div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b>
         <p>📈 <b>回本計算</b>：花 ${p}，每次收 ${landToll(i,1)}，別隊要走進來 <b>${Math.ceil(p/landToll(i,1))} 次</b>才回本，之後才是賺的。</p>
@@ -2735,7 +2741,7 @@ function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=
       save();render();closeModal();res()};
     setTimeout(()=>a.querySelector(".primary").focus(),40)})})}
 function landUp(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],u=upCost(i),N=LANDLV[o.lv+1];
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"⬆️ 營地升級","#FFB703"),$(`<div class="landbig">${LANDLV[o.lv].ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">答對了！要把營地升級成${N.n}嗎？</h2>`),
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"⬆️ 營地升級","#FFB703"),$(`<div class="landbig">${LANDLV[o.lv].ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">答對了！要把營地升級成${N.n}嗎？</h2>`),$(walletBar(t,u,"升級完")),
     $(`<div class="bankrules"><div><b>升級</b><span>花 <b>${u}</b> 童軍幣</span></div><div><b>營地費</b><span>${landTollEff(i)} → <b>${Math.round(landToll(i,o.lv+1)*landMult(i)/10)*10}</b>${landMult(i)>1?`（含同色 ×${landMult(i)}）`:""}</span></div></div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b><p>📈 <b>投資報酬</b>：花 ${u} 升級，每次多收 ${landToll(i,o.lv+1)-landToll(i,o.lv)}，要 <b>${Math.ceil(u/(landToll(i,o.lv+1)-landToll(i,o.lv)))} 次</b>才回本。</p><p>🧺 <b>不要把雞蛋放在同一個籃子</b>：錢都押在同一塊地，別隊沒走進來就收不到；也可以考慮買不同位置的地分散風險。</p>${WAL()[t]-u<300?`<p>⚠️ <b>緊急預備金</b>：升級完只剩 <b>${WAL()[t]-u}</b>。</p>`:""}</div>`));
     const a=$(`<div class="mact"><button class="btn">先不要</button><button class="btn primary">⬆️ 花 ${u} 升級</button></div>`);m.append(a);
@@ -2751,7 +2757,7 @@ function landVisit(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],
   const itemName=view.stage==="mongolia"?"一頭牲畜":view.stage==="world"?"一面國旗":"一枚章";
   sfx("hint");
   modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`${L.ic} ${esc(c.teams[own])} 的營地`,TEAMC[own]),$(`<div class="landbig"><span class="av big" style="background:${TEAMC[own]}">${AV(own)}</span>${L.ic}</div>`),
-    $(`<h2 class="ctitle">走進 ${esc(c.teams[own])} 的${L.n}！</h2>`),$(`<p class="rwhint">營地費 <b>${toll}</b>${mu>1?`（🎨 同色營地 ×${mu}）`:""}，選一種方式：</p>`));
+    $(`<h2 class="ctitle">走進 ${esc(c.teams[own])} 的${L.n}！</h2>`),$(walletBar(t,toll,"直接付營地費")),$(`<p class="rwhint">營地費 <b>${toll}</b>${mu>1?`（🎨 同色營地 ×${mu}）`:""}，選一種方式：</p>`));
     const box=$(`<div class="tier landopts"><button class="tbtn" data-k="pay"><b>💰 付營地費</b><span class="chipv">−${toll}</span><span class="tmeta">直接付給營主</span></button>
       <button class="tbtn" data-k="share"><b>📝 答題分紅</b><span class="chipv">答對分一半</span><span class="tmeta">這一格的題目答對，獎金一半給營主・答錯付 2 倍營地費（${toll*2}）</span></button>
       <button class="tbtn" data-k="dice"><b>🎲 跟營主比骰子</b><span class="chipv">比大小</span><span class="tmeta">贏了免費・平手付一半・輸了付 1.5 倍</span></button>
@@ -2838,11 +2844,11 @@ function chooseTier(t,cat){
     modal(m=>{
       m.append($(`<div class="mtag"><span class="chip" style="background:${CATS[cat].c}">${CATS[cat].n}</span><span class="chip">${esc(cellName)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])}</span></div>`));
       if(ST.paid){
-        m.append($(`<p class="mq">要花多少童軍幣挑戰？選了就不能換！</p>`),$(`<p class="ex">先付報名費。答對加獎金；答錯除了報名費拿不回來，還要再扣錢！現在有 <b>${WAL()[t]}</b> 童軍幣。</p>`));
+        m.append($(`<p class="mq">要花多少童軍幣挑戰？選了就不能換！</p>`),$(`<p class="ex">先付報名費。答對加獎金；答錯除了報名費拿不回來，還要再扣錢！</p>`),$(walletBar(t)));
         const row=$(`<div class="tier"></div>`);
         Object.entries(PAID).forEach(([k,v])=>{
           const poor=WAL()[t]<v.cost;
-          const b=$(`<button class="tbtn" data-t="${k}" ${left[k]&&!poor?"":"disabled"}><b>${v.n}</b><span>付 ${v.cost}</span><span class="chipv">答對 +${v.win}</span><span>答錯 −${v.lose}</span><span class="tmeta">${poor?"童軍幣不夠":`剩 ${left[k]} 題`}</span></button>`);
+          const b=$(`<button class="tbtn" data-t="${k}" ${left[k]&&!poor?"":"disabled"}><b>${v.n}</b><span>付 ${v.cost}</span><span class="chipv">答對 +${v.win}</span><span>答錯 −${v.lose}</span><span class="tmeta">${poor?"童軍幣不夠":`付完剩 ${WAL()[t]-v.cost}・題庫剩 ${left[k]} 題`}</span></button>`);
           b.onclick=()=>{closeModal();add(t,-v.cost);const q=pickQ(k,cat,cellName);logAdd(`${c.teams[t]} 付 ${v.cost} 挑戰「${v.n}」`);save();res(askQuestion(t,q,v.win,v.lose,`${v.n}・${CATS[q[0]].n}`,v.cost,30,{tier:k,cat,cell:cellName}))};
           row.append(b);
         });
@@ -2973,6 +2979,7 @@ function lostChoice(){
   const c=cls(),g=G(),t=g.turn,cellName=ST.cells.find(x=>x.k==="lost").n;
   modal(m=>{
     m.append($(`<div class="mtag"><span class="chip">${esc(cellName)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])}</span></div>`),$(`<p class="mq">${esc(c.teams[t])} 還困在「${esc(cellName)}」！</p>`),$(`<p class="ex">付 100 童軍幣就可以馬上脫困擲骰子，或是停這一回合、下次再走。現在有 ${WAL()[t]} 童軍幣。</p>`));
+    m.append($(walletBar(t,100,"付 100 後")));
     const a=$(`<div class="mact"><button class="btn">停一回合</button><button class="btn primary">付 100 脫困，擲骰子</button></div>`);
     const [stay,pay]=a.querySelectorAll("button");
     stay.onclick=()=>{g.lost[t]=0;logAdd(`${c.teams[t]} 停一回合`);closeModal();endTurn()};
