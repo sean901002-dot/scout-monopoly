@@ -2736,6 +2736,7 @@ function passGo(t){const g=G();
       add(t,100);g.lap[t]++;logAdd(`${cls().teams[t]} 經過起點 +100（第 ${g.lap[t]} 圈完成）`);
       if(leaderIdx()===t){const tax=Math.max(50,Math.round(WAL()[t]*TAXR/10)*10);fine(t,tax);logAdd(`👑 ${cls().teams[t]} 是第一名，繳領先稅 ${tax}`)}
       {const L=LOAN(),W=WAL();const it=addInterest(t);if(it)logAdd(`🏦 ${cls().teams[t]} 欠款利滾利 +${it}（現在欠 ${L[t]}）`);const pay=Math.min(L[t],REPAY,Math.max(0,W[t]));if(pay>0){W[t]-=pay;L[t]-=pay;logAdd(`🏦 ${cls().teams[t]} 經過起點，自動還銀行 ${pay}${L[t]?`（還欠 ${L[t]}）`:'，已經還清！'}`)}}
+  {const mx=maintOf(t);if(mx){fine(t,mx);logAdd(`🔧 ${cls().teams[t]} 經過起點，繳${view.stage==="taiwan"?"攤位租金和維護費":"營地維護費"} ${mx}`)}}
   try{iouLap(t)}catch(e){console.error(e)}
 }
 async function moveBy(t,n){
@@ -2814,7 +2815,19 @@ function nadaam(){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:100}
 const LANDLV={1:{ic:"⛺",n:"帳篷營地"},2:{ic:"🛖",n:"小木屋"},3:{ic:"🏕️",n:"豪華營地"}};
 function OWN(){const g=G();g.own=g.own||{};return g.own}
 function landPrice(i){const n=ST.cells.length;return 200+Math.min(3,Math.floor(i/(n/4)))*50}
-function upCost(i){return Math.round(landPrice(i)*0.6/10)*10}
+const UPR={1:0.6,2:1.1};const MAINT=[0,20,50,100];
+function upCost(i,lv){lv=lv||(OWN()[i]?OWN()[i].lv:1);return Math.round(landPrice(i)*(UPR[lv]||0)/10)*10}
+function maintOf(t){return landsOf(t).reduce((a,[,o])=>a+MAINT[o.lv],0)}
+function landRepair(t,title){return new Promise(res=>{const c=cls(),L=landsOf(t);const [i,o]=L[Math.floor(Math.random()*L.length)],cell=ST.cells[i],TW=view.stage==="taiwan",T=TERM(),cost=Math.round(landPrice(i)*0.25*o.lv/10)*10,st=stallOf(i);sfx("hint");
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`🔧 ${TW?"店面整修":"營地整修"}`,"#8C5A2B"),$(`<div class="landbig">🔧${st?st[0]:LV(o.lv).ic}</div>`),
+    $(`<h2 class="ctitle">${TW?`${st?st[1]:"攤位"}的店面老舊了，要整修嗎？`:`「${esc(cell.n)}」的${LV(o.lv).n}壞了，要整修嗎？`}</h2>`),$(walletBar(t,cost,"整修完")),
+    $(`<div class="tier landopts"><button class="tbtn" data-k="fix"><b>🔧 花錢整修</b><span class="chipv">−${cost}</span><span class="tmeta">${TW?"煥然一新，人氣 +1":"保持現在的等級"}</span></button><button class="tbtn" data-k="skip"><b>🚫 不修了</b><span class="chipv">${o.lv>1?"降一級":"荒廢收回"}</span><span class="tmeta">${o.lv>1?`${LV(o.lv).n} → ${LV(o.lv-1).n}，${T.fee}變少`:`只有${LV(1).n}，不修就沒人要來，${T.land}會被收回`}</span></button></div>`),
+    $(`<div class="moneytip"><b>💡 理財小教室・維護成本</b><p>🏚️ 房子、店面、設備用久了都會變舊（這叫<b>折舊</b>），要定期花錢維護。買東西之前，不只要算買的錢，也要算之後的<b>維護成本</b>。</p></div>`));
+    const out=$(`<div class="landout"></div>`);m.append(out);
+    const done=(txt,good)=>{m.querySelectorAll(".tbtn").forEach(b=>b.disabled=true);logAdd(`🔧 ${c.teams[t]}：${txt}`);save();render();out.innerHTML=`<p class="result ${good?"good":"bad"}">${esc(txt)}</p><div class="mact"><button class="btn primary">下一隊</button></div>`;const b=out.querySelector("button");b.onclick=()=>{closeModal();res(endTurn())};setTimeout(()=>b.focus(),40)};
+    m.querySelector('[data-k="fix"]').onclick=()=>{fine(t,cost);if(TW)o.hot=(o.hot||0)+1;sfx("bonus");done(`花 ${cost} 整修「${cell.n}」${TW?"，煥然一新，人氣 +1":""}`,true)};
+    m.querySelector('[data-k="skip"]').onclick=()=>{sfx("wrong");if(o.lv>1){o.lv--;done(`沒有整修，「${cell.n}」降成${LV(o.lv).n}`,false)}else{delete OWN()[i];done(`沒有整修，「${cell.n}」荒廢被收回了`,false)}};
+    setTimeout(()=>m.querySelector(".tbtn").focus(),40)})})}
 function landToll(i,lv){return Math.round(landPrice(i)*[0,.3,.6,1][lv]/10)*10}
 function walletBar(t,cost,label){const w=WAL()[t],r=w-(cost||0);return `<div class="wbar"><span class="wnow">💰 現在有 <b>${w}</b> 童軍幣</span>${cost?`<span class="warr">→</span><span class="wafter">${label||"買完"}剩 <b class="${r<0?"neg":r<300?"low":""}">${r}</b></span>`:""}</div>`}
 function landKey(i){return CATS[ST.cells[i].cat].c}
@@ -2830,10 +2843,10 @@ function landColorSummary(t,cur){const seen=new Set(),rows=[];ST.cells.forEach((
     rows.push(`<div class="csrow${g.includes(cur)?" cur":""}"><span class="csw" style="background:${k}"></span><span class="csl">${esc(landGroupLabel(j))}</span><span class="csn">${g.map(x=>{const o=OWN()[x];return `<span class="csc${x===cur?" me":""}" title="${esc(ST.cells[x].n)}" ${o?`style="background:${TEAMC[o.t]}"`:""}>${o?AV(o.t):x===cur?"？":""}</span>`}).join("")}</span><b class="csk">${mine}/${g.length}</b>${g.length<2?`<span class="tmeta">只有 1 塊・沒有同色加乘</span>`:""}${g.includes(cur)?`<span class="csnow">← 這一色</span>`:""}</div>`)});
   return rows.length?`<div class="colorsum"><p class="score-t">🎨 你們的同色營地（格子顯示是誰的）</p>${rows.join("")}</div>`:""}
 function landGroupNames(i){return landGroup(i).map(j=>ST.cells[j].n).join("、")}
-function landSpent(i,lv){return landPrice(i)+upCost(i)*(lv-1)}
+function landSpent(i,lv){let v=landPrice(i);for(let k=1;k<lv;k++)v+=upCost(i,k);return v}
 function landsOf(t){return Object.entries(OWN()).filter(([i,o])=>o.t===t).map(([i,o])=>[+i,o])}
 function landValue(t){return Math.round(landsOf(t).reduce((a,[i,o])=>a+landSpent(i,o.lv)*(landMult(i)===2?1:.5),0)/10)*10}
-function landMeta(t){const L=landsOf(t),d=landSetsDone(t),TW=view.stage==="taiwan";return L.length?`・${TW?`🏮 ${L.length} 個攤位`:`⛺ ${L.length} 塊營地`}${TW&&L.some(([,o])=>(o.hot||0)>=3)?"・🔥 有排隊名店":""}${d?`・🎨 ${d} 組同色到齊`:""}`:""}
+function landMeta(t){const L=landsOf(t),d=landSetsDone(t),TW=view.stage==="taiwan";return L.length?`・${TW?`🏮 ${L.length} 個攤位`:`⛺ ${L.length} 塊營地`}${TW&&L.some(([,o])=>(o.hot||0)>=3)?"・🔥 有排隊名店":""}${d?`・🎨 ${d} 組同色到齊`:""}・🔧 維護 ${maintOf(t)}/圈`:""}
 function landBadge(i){const o=OWN()[i];const mu=o?landMult(i):1;return o?`<span class="land lv${o.lv}${mu===2?" set":mu>1?" half":""}" style="background:${TEAMC[o.t]}" title="${esc(cls().teams[o.t])}・${LV(o.lv).n}">${stallOf(i)?stallOf(i)[0]:LV(o.lv).ic}${view.stage==="taiwan"&&(o.hot||0)>=3?"🔥":""}</span>`:""}
 function landHead(t,cell,chipTxt,chipCol){const c=cls(),ci=ST.cells.indexOf(cell);return $(`<div class="mtag"><span class="chip" style="background:${chipCol};color:#fff">${chipTxt}</span><span class="chip cellchip"><i class="csw" style="background:${CATS[cell.cat].c}"></i>${esc(cell.n)}・${esc(landGroupLabel(ci))}色</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${AV(t)} ${esc(c.teams[t])}</span></div>`)}
 function landFlow(t){const g=G(),i=g.pos[t],o=OWN()[i];if(!o||o.t===t)return Promise.resolve();return landVisit(t,i)}
@@ -2841,10 +2854,10 @@ function landFlow(t){const g=G(),i=g.pos[t],o=OWN()[i];if(!o||o.t===t)return Pro
 function landAfter(t){const g=G(),i=g.pos[t],cell=ST.cells[i];if(!cell||cell.k!=="p")return;const o=OWN()[i];if(o&&o.t!==t)return;g.landOffer={t,i}}
 function landOfferNow(){const g=G(),L=g.landOffer;if(!L)return null;delete g.landOffer;const o=OWN()[L.i],W=WAL();
   if(!o)return W[L.t]>=landBuyPrice(L.i)?landBuy(L.t,L.i):null;
-  if(o.t===L.t&&o.lv<3&&W[L.t]>=upCost(L.i))return landUp(L.t,L.i);return null}
+  if(o.t===L.t&&o.lv<3&&W[L.t]>=upCost(L.i,o.lv))return landUp(L.t,L.i);return null}
 function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=landBuyPrice(i),TW=view.stage==="taiwan",fr=fxRate(i);
   modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,TW?"🏮 空攤位":"🏕️ 空營地","#21C17A"),$(`<div class="landbig">${TW?"🏮":"⛺"}</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」${TERM().buy}嗎？</h2>`),$(walletBar(t,p)),fr!==1?$(`<p class="fxbar">${(FXCUR[landKey(i)]||[])[2]||""} 匯率 ×${fr}：原價 ${landPrice(i)} → 現在 ${p}</p>`):"",$(landColorSummary(t,i)),
-    $(`<div class="bankrules"><div><b>${TW?"擺攤":"買地"}</b><span>花 <b>${p}</b> 童軍幣${TW?"在這裡開一個夜市攤位":"買下這塊營地"}</span></div><div><b>${TW?"客人消費":"收營地費"}</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（${LV(2).ic} ${landToll(i,2)}・${LV(3).ic} ${landToll(i,3)}）</span></div>${TW?`<div><b>🔥 人氣</b><span>每有一隊來<b>光顧消費</b>，人氣 +1；3 次變成<b>排隊名店</b>，消費 ×2</span></div>`:""}<div><b>結算</b><span>營地價值的一半算進總分（同色集滿算全額）</span></div>${landGroup(i).length>=2?`<div><b>🎨 同色</b><span>這一色共 <b>${landGroup(i).length}</b> 塊（${esc(landGroupNames(i))}），你們已經有 <b>${landGroupOwned(t,i)}</b> 塊。${landGroup(i).length>=3?"有 2 塊營地費 ×1.5、":""}集滿營地費 <b>×2</b></span></div>`:""}</div>`),
+    $(`<div class="bankrules"><div><b>${TW?"擺攤":"買地"}</b><span>花 <b>${p}</b> 童軍幣${TW?"在這裡開一個夜市攤位":"買下這塊營地"}</span></div><div><b>${TW?"客人消費":"收營地費"}</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（${LV(2).ic} ${landToll(i,2)}・${LV(3).ic} ${landToll(i,3)}）</span></div>${TW?`<div><b>🔥 人氣</b><span>每有一隊來<b>光顧消費</b>，人氣 +1；3 次變成<b>排隊名店</b>，消費 ×2</span></div>`:""}<div><b>🔧 維護費</b><span>每次經過起點要付 <b>${MAINT[1]}</b>（升級後 ${MAINT[2]}、${MAINT[3]}）</span></div><div><b>結算</b><span>營地價值的一半算進總分（同色集滿算全額）</span></div>${landGroup(i).length>=2?`<div><b>🎨 同色</b><span>這一色共 <b>${landGroup(i).length}</b> 塊（${esc(landGroupNames(i))}），你們已經有 <b>${landGroupOwned(t,i)}</b> 塊。${landGroup(i).length>=3?"有 2 塊營地費 ×1.5、":""}集滿營地費 <b>×2</b></span></div>`:""}</div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b>
         <p>📈 <b>回本計算</b>：花 ${p}，每次收 ${landToll(i,1)}，別隊要走進來 <b>${Math.ceil(p/landToll(i,1))} 次</b>才回本，之後才是賺的。</p>
         ${landGroup(i).length>=2?`<p>🎯 <b>集中投資</b>：同一色集滿，收入會變 2 倍；但錢都投在同一區，萬一沒人走過去就收不到。</p>`:""}<p>⚖️ <b>機會成本</b>：這 ${p} 也可以拿去挑戰題目賺錢，買地就少了這筆現金。</p>
@@ -2857,9 +2870,9 @@ function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=
       save();render();closeModal();res()};
     a.querySelectorAll(".primary").forEach(b=>b.onclick=()=>buy(b.dataset.s!=null?+b.dataset.s:null));
     setTimeout(()=>a.querySelector(".primary").focus(),40)})})}
-function landUp(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],u=upCost(i),N=LV(o.lv+1);
+function landUp(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],u=upCost(i,o.lv),N=LV(o.lv+1);
   modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,`⬆️ ${TERM().land}升級`,"#FFB703"),$(`<div class="landbig">${LV(o.lv).ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">答對了！要把${TERM().land}升級成${N.n}嗎？</h2>`),$(walletBar(t,u,"升級完")),
-    $(`<div class="bankrules"><div><b>升級</b><span>花 <b>${u}</b> 童軍幣</span></div><div><b>營地費</b><span>${landTollEff(i)} → <b>${Math.round(landToll(i,o.lv+1)*landMult(i)/10)*10}</b>${landMult(i)>1?`（含同色 ×${landMult(i)}）`:""}</span></div></div>`),
+    $(`<div class="bankrules"><div><b>升級</b><span>花 <b>${u}</b> 童軍幣${o.lv===1?`（下一次升到${LV(3).n}要 ${upCost(i,2)}）`:"（升完就是最高級）"}</span></div><div><b>🔧 維護費</b><span>每次經過起點 ${MAINT[o.lv]} → <b>${MAINT[o.lv+1]}</b></span></div><div><b>營地費</b><span>${landTollEff(i)} → <b>${Math.round(landToll(i,o.lv+1)*landMult(i)/10)*10}</b>${landMult(i)>1?`（含同色 ×${landMult(i)}）`:""}</span></div></div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b><p>📈 <b>投資報酬</b>：花 ${u} 升級，每次多收 ${landToll(i,o.lv+1)-landToll(i,o.lv)}，要 <b>${Math.ceil(u/(landToll(i,o.lv+1)-landToll(i,o.lv)))} 次</b>才回本。</p><p>🧺 <b>不要把雞蛋放在同一個籃子</b>：錢都押在同一塊地，別隊沒走進來就收不到；也可以考慮買不同位置的地分散風險。</p>${WAL()[t]-u<300?`<p>⚠️ <b>緊急預備金</b>：升級完只剩 <b>${WAL()[t]-u}</b>。</p>`:""}</div>`));
     const a=$(`<div class="mact"><button class="btn">先不要</button><button class="btn primary">⬆️ 花 ${u} 升級</button></div>`);m.append(a);
     a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();res()};
@@ -2908,9 +2921,10 @@ async function land(t,depth=0){
   }
   if(cell.k==="lost"){g.lost[t]=1;logAdd(`${c.teams[t]} ${cell.n}，下回合要停一次`);return info(cell.n,`下一次輪到 ${c.teams[t]} 時要停一回合；也可以付 100 童軍幣馬上脫困。`,0)}
   if(cell.k==="chance"||cell.k==="fate"){
-    const deck=(cell.k==="chance"?ST.chance:ST.fate).filter(x=>x.t==="pts").concat([1,2,3,4,5,6].map(()=>({t:"wit"}))).concat(cell.k==="fate"?[{t:"half"}]:[]).concat(GIFTCARDS[cell.k]||[]).concat((NEGCARDS[view.stage]||{})[cell.k]||[]).concat([{t:"ox"},{t:"ox"},{t:"ox"}]).concat([{t:"wheel"},{t:"wheel"},{t:"wheel"}]).concat(view.stage==="mongolia"?(cell.k==="fate"?[{t:"dzud"},{t:"dzud"},{t:"wolf"}]:[{t:"grass"},{t:"grass"}]):[]);
+    const deck=(cell.k==="chance"?ST.chance:ST.fate).filter(x=>x.t==="pts").concat([1,2,3,4,5,6].map(()=>({t:"wit"}))).concat(cell.k==="fate"?[{t:"half"}]:[]).concat(GIFTCARDS[cell.k]||[]).concat((NEGCARDS[view.stage]||{})[cell.k]||[]).concat([{t:"ox"},{t:"ox"},{t:"ox"}]).concat([{t:"wheel"},{t:"wheel"},{t:"wheel"}]).concat(landsOf(t).length?[{t:"repair"},{t:"repair"}]:[]).concat(view.stage==="mongolia"?(cell.k==="fate"?[{t:"dzud"},{t:"dzud"},{t:"wolf"}]:[{t:"grass"},{t:"grass"}]):[]);
     await flipCard(cell.k);
     const card=drawCard(cell.k,deck);const title=cell.k==="chance"?"機會 Chance":"命運 Fate";
+    if(card.t==="repair")return landsOf(t).length?landRepair(t,title):info(title,"你們還沒有營地，不用整修！",0);
     if(card.t==="ox")return oxGame(t,title);
     if(card.t==="gift"||card.t==="payall")return giftCard(t,title,card);
     if(card.t==="wheel")return spinWheel(t,title);
