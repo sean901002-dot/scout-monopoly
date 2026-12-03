@@ -5,10 +5,10 @@
 /* Layout: square board left, team panel right; stacks on narrow screens */
 :root{
   /* dopamine palette: candy brights on a warm light base */
-  --bg:#FFF5E6; --bg2:#FFE4F2; --card:#FFFFFF; --line:#FFC9E0; --ink:#2A1E5C; --soft:#5B4E8C; --muted:#8C83B5;
-  --accent:#FF3D8B; --good:#12B886; --bad:#FF4757;
+  --bg:#FFF5E6; --bg2:#FFE4F2; --card:#FFFFFF; --line:#FFC9E0; --ink:#2A1E5C; --soft:#5B4E8C; --muted:#6E6699;
+  --accent:#D81B6A; --good:#12B886; --bad:#D62839;
   --c-scout:#FFD84D; --c-culture:#FF9EC7; --c-nature:#8EF0A0; --c-eng:#7FDBFF; --c-aid:#C6A8FF; --c-corner:#FFB86B;
-  --t1:#FF4D6D; --t2:#00B894; --t3:#3A86FF; --t4:#FFB703; --t5:#8338EC; --t6:#FB5607; --t7:#06AED5; --t8:#D63AF9;
+  --t1:#D6264A; --t2:#007A62; --t3:#1F63D6; --t4:#9A5C00; --t5:#7128D6; --t6:#C44000; --t7:#00728F; --t8:#A92CC4;
   --deco1:#FFD84D66; --deco2:#7FDBFF55; --deco3:#FF9EC755;
   --font:"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
 }
@@ -381,7 +381,7 @@ p{margin:0}
 .score th.tn{text-align:left;color:var(--ink);font-size:14px;display:flex;align-items:center;gap:6px}
 .score td.na{color:var(--muted)}
 .score td.tot{font-weight:700}
-.score td.top{color:var(--good)}
+.score td.top{color:#0B7A5A}
 .tline{display:flex;align-items:center;gap:14px}.tline .timer{flex:1}.tsec{font-family:Georgia,serif;font-size:clamp(26px,3vw,40px);font-weight:700;min-width:2.2ch;text-align:right;font-variant-numeric:tabular-nums}.tsec.hurry{color:var(--bad)}
 .clsact{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;border-top:1px dashed var(--line);padding-top:12px}
 .btn.danger{color:var(--bad);border-color:var(--bad)} .btn.primary.danger{background:var(--bad);color:#fff}
@@ -502,7 +502,7 @@ p{margin:0}
 .qtimer{display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap;background:var(--bg2);border-radius:18px;padding:12px}
 .qact{align-items:center}
 .qtier .tbtn{gap:6px}
-.qtier .tbtn .tmeta{font-size:13px;text-align:center}
+.qtier .tbtn .tmeta{font-size:13px;text-align:center}.tbtn[data-t] .tmeta{color:#2A1E5C}
 .qbigbadge{animation:stampin .6s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 10px 18px rgba(0,0,0,.25))}
 .qinfo{display:flex;flex-direction:column;gap:8px}
 .qirow{display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline}
@@ -563,6 +563,10 @@ p{margin:0}
 .newsrow b{font-size:clamp(20px,2.4vw,28px)}
 .newsrow p{margin:4px 0 0;font-size:clamp(15px,1.6vw,19px)}
 .racem{max-width:980px}
+.aboutm{max-width:820px}.abwrap{display:flex;flex-direction:column;gap:8px;max-height:60vh;overflow:auto;text-align:left;margin:10px 0}
+.abwrap details{border:2px solid #E6DDFF;border-radius:14px;padding:8px 14px;background:#fff}.abwrap summary{font-weight:800;font-size:17px;cursor:pointer;padding:4px 0}
+.abwrap details[open]{border-color:var(--accent)}.abbody p,.abbody li{font-size:15px;line-height:1.7;margin:6px 0}.abbody a{color:var(--accent);font-weight:700}
+
 .naadm{max-width:760px}.naadpick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
 .nadcard{position:relative;border:3px solid #2A1F5C;border-radius:18px;background:#FFF8E7;padding:16px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:inherit;color:#2A1F5C;transition:transform .15s}
 .nadcard:hover,.nadcard:focus{transform:translateY(-4px) rotate(-1deg);background:#FFE9A8;outline:none}.nadcard .nic{font-size:52px;line-height:1}.nadcard b{font-size:20px}.nadcard small{font-size:13px;opacity:.8;text-align:center}
@@ -2691,13 +2695,14 @@ function winnerOf(g){const e=g.earn||[0];return e.map((_,i)=>i).sort((a,b)=>e[b]
 // ---------- render ----------
 function render(){const app=document.getElementById("app");app.innerHTML="";if(view.screen==="home")renderHome(app);else if(view.screen==="quest")renderQuest(app);else renderGame(app)}
 function renderHome(app){
-  app.append($(`<div class="top"><div><p class="eyebrow">Scout Monopoly</p><h1>童軍大富翁</h1></div><div class="spacer"></div><p class="status" id="status">${db?"已連線雲端":"自動存在這台電腦"}</p><button class="btn small" id="fs">全螢幕</button>${window.claude?"":`<button class="btn small" id="exp">備份紀錄</button><label class="btn small" for="imp">還原紀錄</label><input type="file" id="imp" accept=".json,application/json" hidden>`}</div>`));
+  app.append($(`<div class="top"><div><p class="eyebrow">Scout Monopoly</p><h1>童軍大富翁</h1></div><div class="spacer"></div><p class="status" id="status">${db?"已連線雲端":"自動存在這台電腦"}</p><button class="btn small" id="about">ℹ️ 隱私與說明</button><button class="btn small" id="fs">全螢幕</button>${window.claude?"":`<button class="btn small" id="exp">備份紀錄</button><label class="btn small" for="imp">還原紀錄</label><input type="file" id="imp" accept=".json,application/json" hidden>`}</div>`));
+  app.querySelector("#about").onclick=()=>aboutModal();
   app.querySelector("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
   const ex=app.querySelector("#exp");
   if(ex)ex.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="童軍大富翁紀錄.json";a.click()};
   const im=app.querySelector("#imp");
   if(im)im.onchange=async()=>{try{const d=JSON.parse(await im.files[0].text());if(!Array.isArray(d.classes))throw 0;S=fixOld(d);save();render();setStatus("紀錄已還原")}catch(e){setStatus("這個檔案不是童軍大富翁的紀錄")}};
-  app.append($(`<div class="rules"><b>怎麼玩：</b>每隊一家，輪流擲骰子，<b>只有輪到的小隊回答</b>。第 1 站選籌碼：簡單 +100、中級 +200、困難 +300，答錯扣一半。第 2、3 站要<b>花童軍幣買題目</b>：簡單 50、中等 100、困難 150，答對拿回兩倍，答錯就賠掉。機會、命運有加錢扣錢，也有<b>限時 15 秒的童軍機智問答</b>，<b>任何題目答錯都會扣錢</b>。答錯拿不回的報名費和「富豪捐款」會進<b>營火基金</b>，其他扣的錢就是花掉了，誰走到營火晚會就整池拿走；走到<b>迷路格</b>要停一回合，或付 100 脫困。走到題目格<b>答對了才可以花錢買下營地</b>，在自己的營地答對還能<b>升級</b>，<b>同一個顏色集滿營地費 ×2</b>；別隊走進來要付營地費，也可以選答題分紅（答對獎金分營主一半、答錯付 2 倍）、跟營主比骰子或送禮物抵費用。<b>童軍幣三站共用、一直延續</b>，破產也繼續玩；不限圈數，老師按「結束遊戲」可以存檔下次繼續。</div>`));
+  app.append($(`<div class="rules"><b>怎麼玩：</b>每隊一家，輪流擲骰子，<b>只有輪到的小隊回答</b>。第 1 站（台灣）不用花錢：簡單答對 +${TIERS.e.win}、中級 +${TIERS.m.win}、困難 +${TIERS.h.win}，答錯扣一樣多。第 2、3 站要<b>先付報名費買題目</b>：簡單付 ${PAID.e.cost}（答對 +${PAID.e.win}、答錯再扣 ${PAID.e.lose}）、中等付 ${PAID.m.cost}（+${PAID.m.win}／−${PAID.m.lose}）、困難付 ${PAID.h.cost}（+${PAID.h.win}／−${PAID.h.lose}）。蒙古站答對可以選全部拿錢，或⅓ 的錢＋一頭牲畜。答錯的報名費、稅金和捐款會進<b>營火基金</b>，走到營火格（營火晚會、世界大露營、那達慕大會）就整池拿走。題目格<b>答對了才可以買地、升級</b>，同一個顏色集滿收費 ×2；交通、水電公共事業收定額費用。別隊走進來可以付費、答題分紅、比骰子或送禮物。<b>童軍幣三站共用、一直延續</b>，破產可以借錢或破產重整（最多 ${REORG_MAX} 次）；老師按「結束遊戲」可以存檔下次繼續。<br><span class="tmeta">🔒 請用小隊名稱，不要輸入學生的真實姓名或其他個人資料。</span></div>`));
   const grid=$(`<div class="classes"></div>`);
   S.classes.forEach((c,ci)=>{
     const card=$(`<div class="cls"><input class="cname" id="cn${ci}" value="${esc(c.name)}" aria-label="班級名稱"><div class="teams"></div><div class="stages"></div><div class="clsact"><button class="btn small" data-act="clear">清除這班紀錄</button><button class="btn small danger" data-act="del">刪除班級</button></div></div>`);
@@ -2869,7 +2874,7 @@ function nadaam(cb){const c=cls(),g=G(),W=WAL(),bets=c.teams.map(()=>({h:-1,a:10
       tb.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{const t=+b.dataset.t;bets[t].h=+b.dataset.h;if(bets[t].h>=0&&W[t]<bets[t].a){bets[t].a=[300,200,100].find(x=>W[t]>=x)||0;if(!bets[t].a)bets[t].h=-1}sfx("stamp");draw()});
       tb.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{bets[+b.dataset.t].a=+b.dataset.a;draw()})};
     draw();
-    const tip=$(`<div class="moneytip"><b>💡 理財小教室・莊家優勢</b><p>每匹馬「賠率 × 贏的機率」都比 1 小（例如閃電：贏的機率約 40%，賠率 ×2，平均只拿回 0.8 倍）。所以<b>長期一直押，一定是虧錢的</b>，這就是賭博的莊家優勢，賭博不是賺錢的方法！</p></div>`);m.append(tip);
+    const tip=$(`<div class="moneytip"><b>💡 理財小教室・莊家優勢</b><p>每匹馬「賠率 × 贏的機率」都比 1 小（例如閃電：贏的機率約 40%，賠率 ×2，平均只拿回 0.8 倍）。所以<b>長期一直押，平均一定是虧錢的</b>，這就是賭博的莊家優勢，賭博不是賺錢的方法！</p></div>`);m.append(tip);
     const a=$(`<div class="mact"><button class="btn">這次不辦</button><button class="btn primary big">🏁 開跑！</button></div>`);m.append(a);
     a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();render();if(cb)cb()};
     a.querySelector(".primary").onclick=()=>{a.remove();tip.remove();tb.querySelectorAll("button").forEach(b=>b.disabled=true);hz.remove();
@@ -3193,7 +3198,7 @@ function askQuestion(t,Qd,win,lose,label,fee=0,secs=30,again=null){
     modal(m=>{
       m.append($(`<div class="mtag"><span class="chip" style="background:${CATS[cat].c}">${esc(label)}</span><span class="chip">${fee?`已付 ${fee}・答對 +${win}・答錯 −${lose}`:`答對 +${win}・${lose?`答錯 −${lose}`:"答錯不扣分"}`}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${esc(c.teams[t])} 作答</span></div>`));
       m.append($(`<div class="tline"><div class="timer"><div id="tbar"></div></div><span class="tsec" id="tsec">${secs}</span></div>`));
-      m.append($(`<p class="mq${isImg?" imgq":q.length>110?" xlong":q.length>70?" long":""}">${esc(q)}</p>`));if(isImg)m.append($(`<div class="qimg"><img src="${IMGQ[meta.img]}" alt="會考題目圖片"></div>`));
+      m.append($(`<p class="mq${isImg?" imgq":q.length>110?" xlong":q.length>70?" long":""}">${esc(q)}</p>`));if(isImg)m.append($(`<div class="qimg"><img src="${IMGQ[meta.img]}" alt="${esc(meta.alt||("本題附圖："+q.slice(0,60)))}"></div>`));
       const box=$(`<div class="opts"></div>`);
       let done=false,left=secs,iv,hinted=false;
       const hb=$(`<div class="mact" style="margin-top:0"><button class="btn small hintb" id="hint" ${WAL()[t]<HINT?"disabled":""}>🎒 錦囊：刪掉兩個錯的（${HINT} 幣，按 H）</button></div>`);
@@ -3270,6 +3275,43 @@ function endTurn(){
   
   if(g.turn===0&&!g.done&&Math.random()<EVENTP)whenIdle(globalEvent);
 }
+
+// ---------- 隱私權政策、使用條款、刪除資料 ----------
+const ABOUT_AUTHOR="王于心（童軍教師）",ABOUT_CONTACT="https://github.com/sean901002-dot/scout-monopoly/issues",ABOUT_DATE="2026 年 12 月 3 日";
+function aboutModal(){const cloud=!!window.claude;
+  modal(m=>{m.classList.add("aboutm");
+    const sec=(id,h,body)=>`<details id="ab-${id}"><summary>${h}</summary><div class="abbody">${body}</div></details>`;
+    m.append($(`<p class="eyebrow">About · Privacy</p>`),$(`<h2 class="disname">ℹ️ 隱私與說明</h2>`),$(`<p class="tmeta">最後更新：${ABOUT_DATE}</p>`),
+    $(`<div class="abwrap">
+    ${sec("privacy","🔒 隱私權政策",`<p><b>我們收集什麼：</b>只有老師自己輸入的<b>班級名稱、小隊名稱</b>，和遊戲進度（童軍幣、位置、收藏、借據、出過的題目）。</p>
+      <p><b>我們不收集：</b>學生姓名、學號、Email、照片、位置、裝置資訊，也沒有帳號註冊。請用「第 1 小隊」或小隊名稱，<b>不要輸入學生的真實姓名</b>。</p>
+      <p><b>存在哪裡：</b>${cloud?"這個版本會存在這台電腦的瀏覽器，並另外存一份到<b>你自己的私人雲端紀錄</b>。雲端紀錄只有登入的你本人讀得到，系統只用帳號編號分辨是哪位老師，不會讀取你的 Email 或姓名。":"只存在<b>這台電腦的瀏覽器</b>裡（localStorage），不會上傳到任何伺服器。"}</p>
+      <p><b>用途：</b>只用來讓遊戲記得進度，不做分析、不做廣告、不分享或出售給任何人。</p>`)}
+    ${sec("terms","📜 使用條款",`<p>童軍大富翁是<b>免費的教學遊戲</b>，給老師在課堂上使用。你可以在課堂中使用、把連結分享給其他老師；請不要拿來販售或放上付費平台。</p>
+      <p>題目和說明盡量求正確，但仍可能有錯誤，請以課本和正式資料為準；發現錯誤歡迎回報。遊戲按「現狀」提供，網頁或紀錄若因瀏覽器清除資料而遺失，製作者無法負責，請記得用「備份紀錄」。</p>
+      <p>遊戲裡的分數、排名只是課堂活動，不代表學生的正式成績。</p>`)}
+    ${sec("fee","💰 費用、訂閱與退款",`<p>完全<b>免費</b>：沒有付費功能、沒有訂閱、沒有廣告、沒有隱藏費用，所以不需要退款，也沒有訂閱或電子報要取消。</p>
+      <p>遊戲裡的「童軍幣」是<b>虛擬分數</b>，不能換成真錢或任何東西。賽馬、摔角下注是<b>理財教學</b>，用來說明期望值和「賭博長期一定虧」，不鼓勵任何真實賭博。</p>`)}
+    ${sec("cookie","🍪 Cookie 與儲存",`<p>本遊戲<b>不使用 Cookie</b>，也沒有追蹤碼、分析工具或廣告。</p>
+      <p>只在瀏覽器的 localStorage 存三樣遊戲運作<b>必要</b>的東西：遊戲紀錄、已經出過的題目（避免重複）、音效開關。因為沒有任何非必要的 Cookie 或追蹤，所以不需要 Cookie 同意視窗。</p>`)}
+    ${sec("sdk","🧩 第三方服務",`<p>所有程式、圖示和題目都寫在同一個網頁檔裡，<b>不載入任何外部程式、SDK、字型或廣告</b>。${cloud?"這個版本的雲端存檔使用 Claude 網頁平台內建的私人資料庫。":"網頁放在 GitHub Pages，GitHub 可能為了網站安全保留一般的連線紀錄（請參考 GitHub 隱私權聲明）。"}</p>`)}
+    ${sec("kids","🧒 兒童與學生資料",`<p>玩家是國中生，所以遊戲設計成<b>由老師操作、學生不需要輸入任何資料</b>，也不會收集學生的個人資料。如果有需要輸入學生姓名的情況，請先取得家長或學校同意；我們建議一律使用小隊名稱。</p>`)}
+    ${sec("credit","🎨 內容來源與授權",`<ul><li>題目和說明由製作者整理編寫；標示「會考」的題目取自<b>國中教育會考公開試題</b>，試題著作權屬國家教育研究院，僅供教學使用，並在題目說明中註明年份與題號。</li>
+      <li>圖示使用裝置內建的 emoji；國旗、地圖、轉盤、靶等圖形由程式繪製。</li>
+      <li>文字使用裝置內建字型，沒有使用需要另外授權的字型、照片或音樂；音效由程式即時產生。</li></ul>`)}
+    ${sec("a11y","♿ 無障礙",`<ul><li>可以只用鍵盤操作：Tab 切換、Enter 確定、數字鍵選選項、空白鍵射箭。</li><li>文字和背景的顏色對比依 WCAG AA 標準調整。</li><li>題目附圖有替代文字。</li><li>音效可以在右上角關掉。</li></ul>`)}
+    ${sec("contact","🏫 製作者與聯絡",`<p>製作：<b>${ABOUT_AUTHOR}</b>，國中童軍課教學用。</p><p>回報錯誤、提出建議或申請刪除資料：<a href="${ABOUT_CONTACT}" target="_blank" rel="noopener">GitHub 問題回報</a></p>`)}
+    ${sec("delete","🗑️ 刪除我的資料",`<p>你隨時可以自己刪除所有紀錄，刪除後<b>無法復原</b>，建議先按「備份紀錄」。</p>
+      <div class="mact" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn danger" id="delAll">${cloud?"刪除所有紀錄（這台電腦＋我的雲端）":"刪除這台電腦上的所有紀錄"}</button></div><p class="tmeta" id="delMsg"></p>`)}
+    </div>`));
+    const a=$(`<div class="mact" style="justify-content:center"><button class="btn primary">關閉</button></div>`);a.querySelector("button").onclick=()=>closeModal();m.append(a);
+    const msg=m.querySelector("#delMsg");
+    const da=m.querySelector("#delAll");da.onclick=async()=>{if(!confirmTwice(da,"再按一次確定刪除"))return;da.disabled=true;let ok=true;
+      if(stDoc){try{await stDoc.delete()}catch(e){ok=false}}stDoc=null;db=null;clearTimeout(saveT);
+      try{[LS,SEENKEY,"scout-snd"].forEach(k=>localStorage.removeItem(k))}catch(e){}S=DEF();SEEN={};render();
+      msg.textContent=ok?"✅ 紀錄已全部刪除。"+(cloud?"這次使用期間不會再上傳雲端，重新整理頁面會從空白開始。":""):"這台電腦的紀錄已刪除，但雲端刪除失敗，請稍後再試一次。";setStatus("紀錄已刪除")};
+    setTimeout(()=>a.querySelector("button").focus(),40)})}
+function confirmTwice(b,txt){if(b.dataset.sure)return true;b.dataset.sure=1;const o=b.textContent;b.textContent="⚠️ "+txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},4000);return false}
 function askSure(title,text,okLabel,onOk){
   modal(m=>{m.append($(`<h2>${esc(title)}</h2>`),$(`<p class="ex">${esc(text)}</p>`));const a=$(`<div class="mact"><button class="btn">取消</button><button class="btn primary danger">${esc(okLabel)}</button></div>`);const [no,yes]=a.querySelectorAll("button");no.onclick=closeModal;yes.onclick=()=>{closeModal();onOk()};m.append(a);no.focus()});
 }
