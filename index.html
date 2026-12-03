@@ -2566,7 +2566,7 @@ function renderHome(app){
   if(ex)ex.onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download="童軍大富翁紀錄.json";a.click()};
   const im=app.querySelector("#imp");
   if(im)im.onchange=async()=>{try{const d=JSON.parse(await im.files[0].text());if(!Array.isArray(d.classes))throw 0;S=fixOld(d);save();render();setStatus("紀錄已還原")}catch(e){setStatus("這個檔案不是童軍大富翁的紀錄")}};
-  app.append($(`<div class="rules"><b>怎麼玩：</b>每隊一家，輪流擲骰子，<b>只有輪到的小隊回答</b>。第 1 站選籌碼：簡單 +100、中級 +200、困難 +300，答錯扣一半。第 2、3 站要<b>花童軍幣買題目</b>：簡單 50、中等 100、困難 150，答對拿回兩倍，答錯就賠掉。機會、命運有加錢扣錢，也有<b>限時 15 秒的童軍機智問答</b>，<b>任何題目答錯都會扣錢</b>。答錯拿不回的報名費和「富豪捐款」會進<b>營火基金</b>，其他扣的錢就是花掉了，誰走到營火晚會就整池拿走；走到<b>迷路格</b>要停一回合，或付 100 脫困。走到題目格可以<b>花錢買下營地</b>，回到自己的營地還能<b>升級</b>；別隊走進來要付營地費，也可以選答題分紅（答對獎金分營主一半、答錯付 2 倍）、跟營主比骰子或送禮物抵費用。<b>童軍幣三站共用、一直延續</b>，破產也繼續玩；不限圈數，老師按「結束遊戲」可以存檔下次繼續。</div>`));
+  app.append($(`<div class="rules"><b>怎麼玩：</b>每隊一家，輪流擲骰子，<b>只有輪到的小隊回答</b>。第 1 站選籌碼：簡單 +100、中級 +200、困難 +300，答錯扣一半。第 2、3 站要<b>花童軍幣買題目</b>：簡單 50、中等 100、困難 150，答對拿回兩倍，答錯就賠掉。機會、命運有加錢扣錢，也有<b>限時 15 秒的童軍機智問答</b>，<b>任何題目答錯都會扣錢</b>。答錯拿不回的報名費和「富豪捐款」會進<b>營火基金</b>，其他扣的錢就是花掉了，誰走到營火晚會就整池拿走；走到<b>迷路格</b>要停一回合，或付 100 脫困。走到題目格<b>答對了才可以花錢買下營地</b>，在自己的營地答對還能<b>升級</b>；別隊走進來要付營地費，也可以選答題分紅（答對獎金分營主一半、答錯付 2 倍）、跟營主比骰子或送禮物抵費用。<b>童軍幣三站共用、一直延續</b>，破產也繼續玩；不限圈數，老師按「結束遊戲」可以存檔下次繼續。</div>`));
   const grid=$(`<div class="classes"></div>`);
   S.classes.forEach((c,ci)=>{
     const card=$(`<div class="cls"><input class="cname" id="cn${ci}" value="${esc(c.name)}" aria-label="班級名稱"><div class="teams"></div><div class="stages"></div><div class="clsact"><button class="btn small" data-act="clear">清除這班紀錄</button><button class="btn small danger" data-act="del">刪除班級</button></div></div>`);
@@ -2706,23 +2706,25 @@ function landValue(t){return Math.round(landsOf(t).reduce((a,[i,o])=>a+landSpent
 function landMeta(t){const L=landsOf(t);return L.length?`・⛺ ${L.length} 塊營地`:""}
 function landBadge(i){const o=OWN()[i];return o?`<span class="land lv${o.lv}" style="background:${TEAMC[o.t]}" title="${esc(cls().teams[o.t])}・${LANDLV[o.lv].n}">${LANDLV[o.lv].ic}</span>`:""}
 function landHead(t,cell,chipTxt,chipCol){const c=cls();return $(`<div class="mtag"><span class="chip" style="background:${chipCol};color:#fff">${chipTxt}</span><span class="chip">${esc(cell.n)}</span><span class="spacer"></span><span class="chip" style="background:${TEAMC[t]};color:#fff">${AV(t)} ${esc(c.teams[t])}</span></div>`)}
-function landFlow(t){const g=G(),i=g.pos[t],cell=ST.cells[i],o=OWN()[i],W=WAL();
-  if(!o){const p=landPrice(i);if(W[t]<p)return Promise.resolve();return landBuy(t,i)}
-  if(o.t===t){if(o.lv>=3||W[t]<upCost(i))return Promise.resolve();return landUp(t,i)}
-  return landVisit(t,i)}
+function landFlow(t){const g=G(),i=g.pos[t],o=OWN()[i];if(!o||o.t===t)return Promise.resolve();return landVisit(t,i)}
+// 答對才能買地／升級：在這一回合結束前跳出
+function landAfter(t){const g=G(),i=g.pos[t],cell=ST.cells[i];if(!cell||cell.k!=="p")return;const o=OWN()[i];if(o&&o.t!==t)return;g.landOffer={t,i}}
+function landOfferNow(){const g=G(),L=g.landOffer;if(!L)return null;delete g.landOffer;const o=OWN()[L.i],W=WAL();
+  if(!o)return W[L.t]>=landPrice(L.i)?landBuy(L.t,L.i):null;
+  if(o.t===L.t&&o.lv<3&&W[L.t]>=upCost(L.i))return landUp(L.t,L.i);return null}
 function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=landPrice(i);
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">「${esc(cell.n)}」還沒有人紮營！</h2>`),
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」紮營嗎？</h2>`),
     $(`<div class="bankrules"><div><b>買地</b><span>花 <b>${p}</b> 童軍幣買下這塊營地</span></div><div><b>收營地費</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（🛖 ${landToll(i,2)}・🏕️ ${landToll(i,3)}）</span></div><div><b>結算</b><span>營地價值的一半算進總分</span></div></div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b>
         <p>📈 <b>回本計算</b>：花 ${p}，每次收 ${landToll(i,1)}，別隊要走進來 <b>${Math.ceil(p/landToll(i,1))} 次</b>才回本，之後才是賺的。</p>
         <p>⚖️ <b>機會成本</b>：這 ${p} 也可以拿去挑戰題目賺錢，買地就少了這筆現金。</p>
         <p>${WAL()[t]-p<300?`⚠️ <b>緊急預備金</b>：買完只剩 <b>${WAL()[t]-p}</b>，遇到災害或扣錢可能要借錢！`:`💰 <b>現金流</b>：買完還剩 ${WAL()[t]-p}，記得留一點緊急預備金。`}</p></div>`));
-    const a=$(`<div class="mact"><button class="btn">不用了，直接答題</button><button class="btn primary">⛺ 花 ${p} 買下</button></div>`);m.append(a);
+    const a=$(`<div class="mact"><button class="btn">不用了</button><button class="btn primary">⛺ 花 ${p} 買下</button></div>`);m.append(a);
     a.querySelector(".btn:not(.primary)").onclick=()=>{closeModal();res()};
     a.querySelector(".primary").onclick=()=>{fine(t,p);OWN()[i]={t,lv:1};logAdd(`⛺ ${c.teams[t]} 花 ${p} 買下「${cell.n}」營地`);sfx("stamp");confetti(100);save();render();closeModal();res()};
     setTimeout(()=>a.querySelector(".primary").focus(),40)})})}
 function landUp(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],o=OWN()[i],u=upCost(i),N=LANDLV[o.lv+1];
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"⬆️ 營地升級","#FFB703"),$(`<div class="landbig">${LANDLV[o.lv].ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">回到自己的營地！要升級成${N.n}嗎？</h2>`),
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"⬆️ 營地升級","#FFB703"),$(`<div class="landbig">${LANDLV[o.lv].ic} → ${N.ic}</div>`),$(`<h2 class="ctitle">答對了！要把營地升級成${N.n}嗎？</h2>`),
     $(`<div class="bankrules"><div><b>升級</b><span>花 <b>${u}</b> 童軍幣</span></div><div><b>營地費</b><span>${landToll(i,o.lv)} → <b>${landToll(i,o.lv+1)}</b></span></div></div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b><p>📈 <b>投資報酬</b>：花 ${u} 升級，每次多收 ${landToll(i,o.lv+1)-landToll(i,o.lv)}，要 <b>${Math.ceil(u/(landToll(i,o.lv+1)-landToll(i,o.lv)))} 次</b>才回本。</p><p>🧺 <b>不要把雞蛋放在同一個籃子</b>：錢都押在同一塊地，別隊沒走進來就收不到；也可以考慮買不同位置的地分散風險。</p>${WAL()[t]-u<300?`<p>⚠️ <b>緊急預備金</b>：升級完只剩 <b>${WAL()[t]-u}</b>。</p>`:""}</div>`));
     const a=$(`<div class="mact"><button class="btn">先不要</button><button class="btn primary">⬆️ 花 ${u} 升級</button></div>`);m.append(a);
@@ -2894,7 +2896,7 @@ function askQuestion(t,Qd,win,lose,label,fee=0,secs=30,again=null){
         const hbtn=hb.querySelector("button");hbtn.disabled=true;
         const lucky=ok&&again&&!again.dbl&&Math.random()<LUCKY;
         g.streak=g.streak||[];while(g.streak.length<NT())g.streak.push(0);
-        const lsTxt=landShareSettle(t,ok,win);const iouTxt=ok&&win>0?iouCut(t,win):"";let cbB=0;if(ok&&win>0){const CB=COMEBACK();if(CB[t]>0){cbB=Math.round(win*.5/10)*10;add(t,cbB);CB[t]--;logAdd(`🚀 ${c.teams[t]} 翻身加成 +${cbB}（還剩 ${CB[t]} 題）`)}}
+        const lsTxt=landShareSettle(t,ok,win);if(ok&&again&&!again.dbl)landAfter(t);const iouTxt=ok&&win>0?iouCut(t,win):"";let cbB=0;if(ok&&win>0){const CB=COMEBACK();if(CB[t]>0){cbB=Math.round(win*.5/10)*10;add(t,cbB);CB[t]--;logAdd(`🚀 ${c.teams[t]} 翻身加成 +${cbB}（還剩 ${CB[t]} 題）`)}}
         let bonus=0;if(ok){g.streak[t]++;if(g.streak[t]%3===0){bonus=STREAKB;add(t,bonus);logAdd(`${c.teams[t]} ${g.streak[t]} 連對！獎勵 +${bonus}`)}}else g.streak[t]=0;
         if(ok){sfx(bonus?"bonus":"right");confetti(bonus?220:110)}else sfx("wrong");
         const msg=MG?(again.dbl?"加倍挑戰成功！🎉 按下面選獎勵":"答對了！🎉 按下面選獎勵"):fee?(ok?`答對了！+${win}（扣掉報名費淨賺 ${win-fee}）`:`${chosen===null?"時間到！":"答錯了！"}再扣 ${lose}，加上報名費一共損失 ${lose+fee}`):(ok?`答對了！+${win}`:(chosen===null?`時間到！−${lose}`:`答錯了，−${lose}`));
@@ -2948,7 +2950,7 @@ function info(title,d,delta,keepTurn){
   });
 }
 function endTurn(){
-  const g=G();busy=false;if(g.landShare){const L=g.landShare;delete g.landShare;const x=landPay(L.t,L.own,L.toll);logAdd(`${cls().teams[L.t]} 沒有答題，照付營地費 ${x}`)}
+  const g=G();{const lo=landOfferNow();if(lo)return lo.then(()=>endTurn())}busy=false;if(g.landShare){const L=g.landShare;delete g.landShare;const x=landPay(L.t,L.own,L.toll);logAdd(`${cls().teams[L.t]} 沒有答題，照付營地費 ${x}`)}
   g.turn=(g.turn+1)%NT();
   save();render();
   if(g.turn===0&&!g.done&&Math.random()<EVENTP)whenIdle(globalEvent);
