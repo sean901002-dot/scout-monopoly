@@ -531,6 +531,17 @@ p{margin:0}
 .wbar b{font-size:1.2em;font-variant-numeric:tabular-nums}
 .wbar .warr{color:var(--soft)}
 .wbar b.low{color:#E07A00}.wbar b.neg{color:var(--bad)}
+.colorsum{width:100%;display:flex;flex-direction:column;gap:4px;background:var(--bg);border-radius:14px;padding:8px 14px;text-align:left}
+.csrow{display:flex;align-items:center;gap:10px;padding:3px 6px;border-radius:10px}
+.csrow.cur{background:#FFF4C8;outline:2px solid #FFC94D}
+.csw{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.1)}
+.csl{min-width:5.5em;font-weight:700;font-size:15px}
+.csn{display:flex;gap:4px;flex:1}
+.csc{width:26px;height:26px;border-radius:7px;border:2px dashed #CDBFE8;display:inline-flex;align-items:center;justify-content:center;font-size:15px;background:#fff}
+.csc[style]{border-style:solid;border-color:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.csc.me{border:2px solid var(--accent);color:var(--accent);font-weight:900}
+.csk{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+.csnow{font-size:13px;font-weight:800;color:#E07A00}
 .moneytip{width:100%;text-align:left;background:#F0FFF6;border:2px dashed #21C17A;border-radius:16px;padding:10px 16px;font-size:clamp(14px,1.5vw,17px);line-height:1.55}
 .moneytip>b{color:#13A564}
 .moneytip p{margin:4px 0}
@@ -2714,6 +2725,12 @@ function landGroupOwned(t,i){return landGroup(i).filter(j=>OWN()[j]&&OWN()[j].t=
 function landMult(i){const o=OWN()[i];if(!o)return 1;const n=landGroup(i).length,k=landGroupOwned(o.t,i);return n>=2&&k===n?2:n>=3&&k>=2?1.5:1}
 function landTollEff(i){const o=OWN()[i];return o?Math.round(landToll(i,o.lv)*landMult(i)/10)*10:0}
 function landSetsDone(t){const seen=new Set();let n=0;landsOf(t).forEach(([i])=>{const k=landKey(i);if(seen.has(k))return;seen.add(k);if(landMult(i)===2)n++});return n}
+const WCONT={"var(--c-eng)":"歐洲","var(--c-scout)":"非洲","var(--c-culture)":"亞洲","var(--c-aid)":"大洋洲","var(--c-nature)":"美洲"};
+function landGroupLabel(i){return view.stage==="world"?(WCONT[landKey(i)]||""):CATS[ST.cells[i].cat].n}
+function landColorSummary(t,cur){const seen=new Set(),rows=[];ST.cells.forEach((c,j)=>{if(c.k!=="p")return;const k=landKey(j);if(seen.has(k))return;seen.add(k);const g=landGroup(j);if(g.length<2)return;
+    const mine=g.filter(x=>OWN()[x]&&OWN()[x].t===t).length;
+    rows.push(`<div class="csrow${g.includes(cur)?" cur":""}"><span class="csw" style="background:${k}"></span><span class="csl">${esc(landGroupLabel(j))}</span><span class="csn">${g.map(x=>{const o=OWN()[x];return `<span class="csc${x===cur?" me":""}" title="${esc(ST.cells[x].n)}" ${o?`style="background:${TEAMC[o.t]}"`:""}>${o?AV(o.t):x===cur?"？":""}</span>`}).join("")}</span><b class="csk">${mine}/${g.length}</b>${g.includes(cur)?`<span class="csnow">← 這一色</span>`:""}</div>`)});
+  return rows.length?`<div class="colorsum"><p class="score-t">🎨 你們的同色營地（格子顯示是誰的）</p>${rows.join("")}</div>`:""}
 function landGroupNames(i){return landGroup(i).map(j=>ST.cells[j].n).join("、")}
 function landSpent(i,lv){return landPrice(i)+upCost(i)*(lv-1)}
 function landsOf(t){return Object.entries(OWN()).filter(([i,o])=>o.t===t).map(([i,o])=>[+i,o])}
@@ -2728,7 +2745,7 @@ function landOfferNow(){const g=G(),L=g.landOffer;if(!L)return null;delete g.lan
   if(!o)return W[L.t]>=landPrice(L.i)?landBuy(L.t,L.i):null;
   if(o.t===L.t&&o.lv<3&&W[L.t]>=upCost(L.i))return landUp(L.t,L.i);return null}
 function landBuy(t,i){return new Promise(res=>{const c=cls(),cell=ST.cells[i],p=landPrice(i);
-  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」紮營嗎？</h2>`),$(walletBar(t,p)),
+  modal(m=>{m.classList.add("landm");m.append(landHead(t,cell,"🏕️ 空營地","#21C17A"),$(`<div class="landbig">⛺</div>`),$(`<h2 class="ctitle">答對了！要在「${esc(cell.n)}」紮營嗎？</h2>`),$(walletBar(t,p)),$(landColorSummary(t,i)),
     $(`<div class="bankrules"><div><b>買地</b><span>花 <b>${p}</b> 童軍幣買下這塊營地</span></div><div><b>收營地費</b><span>別隊走進來要付 <b>${landToll(i,1)}</b>，升級後更多（🛖 ${landToll(i,2)}・🏕️ ${landToll(i,3)}）</span></div><div><b>結算</b><span>營地價值的一半算進總分（同色集滿算全額）</span></div>${landGroup(i).length>=2?`<div><b>🎨 同色</b><span>這一色共 <b>${landGroup(i).length}</b> 塊（${esc(landGroupNames(i))}），你們已經有 <b>${landGroupOwned(t,i)}</b> 塊。${landGroup(i).length>=3?"有 2 塊營地費 ×1.5、":""}集滿營地費 <b>×2</b></span></div>`:""}</div>`),
       $(`<div class="moneytip"><b>💡 理財小教室</b>
         <p>📈 <b>回本計算</b>：花 ${p}，每次收 ${landToll(i,1)}，別隊要走進來 <b>${Math.ceil(p/landToll(i,1))} 次</b>才回本，之後才是賺的。</p>
