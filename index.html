@@ -3277,7 +3277,7 @@ function endTurn(){
 }
 
 // ---------- 隱私權政策、使用條款、刪除資料 ----------
-const ABOUT_AUTHOR="王于心（童軍教師）",ABOUT_CONTACT="https://github.com/sean901002-dot/scout-monopoly/issues",ABOUT_DATE="2026 年 12 月 3 日";
+const ABOUT_AUTHOR="飄飄",ABOUT_IG="https://www.instagram.com/_yu.sin_w_/",ABOUT_CONTACT="https://github.com/sean901002-dot/scout-monopoly/issues",ABOUT_DATE="2026 年 12 月 3 日";
 function aboutModal(){const cloud=!!window.claude;
   modal(m=>{m.classList.add("aboutm");
     const sec=(id,h,body)=>`<details id="ab-${id}"><summary>${h}</summary><div class="abbody">${body}</div></details>`;
@@ -3300,7 +3300,7 @@ function aboutModal(){const cloud=!!window.claude;
       <li>圖示使用裝置內建的 emoji；國旗、地圖、轉盤、靶等圖形由程式繪製。</li>
       <li>文字使用裝置內建字型，沒有使用需要另外授權的字型、照片或音樂；音效由程式即時產生。</li></ul>`)}
     ${sec("a11y","♿ 無障礙",`<ul><li>可以只用鍵盤操作：Tab 切換、Enter 確定、數字鍵選選項、空白鍵射箭。</li><li>文字和背景的顏色對比依 WCAG AA 標準調整。</li><li>題目附圖有替代文字。</li><li>音效可以在右上角關掉。</li></ul>`)}
-    ${sec("contact","🏫 製作者與聯絡",`<p>製作：<b>${ABOUT_AUTHOR}</b>，國中童軍課教學用。</p><p>回報錯誤、提出建議或申請刪除資料：<a href="${ABOUT_CONTACT}" target="_blank" rel="noopener">GitHub 問題回報</a></p>`)}
+    ${sec("contact","🏫 製作者與聯絡",`<p>製作：<b>${ABOUT_AUTHOR}</b>，國中童軍課教學用。</p><p>Instagram：<a href="${ABOUT_IG}" target="_blank" rel="noopener">@_yu.sin_w_</a></p><p>回報錯誤、提出建議或申請刪除資料：<a href="${ABOUT_CONTACT}" target="_blank" rel="noopener">GitHub 問題回報</a></p>`)}
     ${sec("delete","🗑️ 刪除我的資料",`<p>你隨時可以自己刪除所有紀錄，刪除後<b>無法復原</b>，建議先按「備份紀錄」。</p>
       <div class="mact" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn danger" id="delAll">${cloud?"刪除所有紀錄（這台電腦＋我的雲端）":"刪除這台電腦上的所有紀錄"}</button></div><p class="tmeta" id="delMsg"></p>`)}
     </div>`));
